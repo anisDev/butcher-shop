@@ -70,4 +70,9 @@ Il utilise deux secrets, à définir dans les réglages du dépôt GitHub :
 
 ## État du projet
 
-`store` et `admin` contiennent pour l'instant la page de départ de Vite. Les fonctionnalités et le serveur restent à développer.
+Les deux applications sont des démonstrations d'une seule page, avec des données fictives qui reviennent à zéro au rechargement :
+
+- **Store** : catalogue avec filtres, choix du poids et panier. La commande est simulée.
+- **Admin** : suivi des commandes, prix et stock des produits.
+
+Elles ne communiquent pas encore entre elles. Il reste à développer le serveur, la base de données et la connexion à `admin`.

@@ -1,122 +1,86 @@
 import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { Cart, type CartLine } from './components/Cart'
+import { ProductCard } from './components/ProductCard'
+import { categories, products, type Category } from './data/products'
 
-function App() {
-  const [count, setCount] = useState(0)
+type Filter = Category | 'Tout'
+
+const filters: Filter[] = ['Tout', ...categories]
+
+export default function App() {
+  const [filter, setFilter] = useState<Filter>('Tout')
+  const [weights, setWeights] = useState<Record<string, number>>({})
+  const [confirmed, setConfirmed] = useState(false)
+
+  const visibleProducts = products.filter(
+    (product) => filter === 'Tout' || product.category === filter,
+  )
+  const lines: CartLine[] = products.flatMap((product) => {
+    const grams = weights[product.id] ?? 0
+    return grams > 0 ? [{ product, grams }] : []
+  })
+
+  const setWeight = (productId: string, grams: number) => {
+    setConfirmed(false)
+    setWeights((current) => ({ ...current, [productId]: Math.max(0, grams) }))
+  }
+
+  const confirm = () => {
+    setWeights({})
+    setConfirmed(true)
+  }
 
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+      <div className="awning" aria-hidden="true" />
+      <header className="site-header">
+        <span className="brand">Butcher Shop</span>
+        <a href="#panier">Panier ({lines.length})</a>
+      </header>
 
-      <div className="ticks"></div>
+      <main>
+        <section className="intro">
+          <h1>Votre viande, coupée au poids qu'il vous faut.</h1>
+          <p>Choisissez vos morceaux, ajustez le poids et préparez votre commande.</p>
+        </section>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
+        <div className="layout">
+          <section aria-labelledby="products-title">
+            <h2 id="products-title">Nos viandes</h2>
+            <div className="filters" role="group" aria-label="Filtrer par type de viande">
+              {filters.map((name) => (
+                <button
+                  key={name}
+                  type="button"
+                  aria-pressed={filter === name}
+                  onClick={() => setFilter(name)}
                 >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+                  {name}
+                </button>
+              ))}
+            </div>
+            <ul className="products">
+              {visibleProducts.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  grams={weights[product.id] ?? 0}
+                  onChange={(grams) => setWeight(product.id, grams)}
+                />
+              ))}
+            </ul>
+          </section>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+          <Cart
+            lines={lines}
+            confirmed={confirmed}
+            onRemove={(productId) => setWeight(productId, 0)}
+            onConfirm={confirm}
+          />
+        </div>
+      </main>
+
+      <footer>Site de démonstration. Les produits et les prix sont fictifs.</footer>
     </>
   )
 }
-
-export default App
