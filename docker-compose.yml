@@ -37,7 +37,25 @@ services:
       timeout: 5s
       retries: 10
 
-  # Le service "server" sera ajouté ici quand les endpoints existeront.
+  server:
+    image: node:26-slim
+    user: node
+    working_dir: /app
+    command: sh -c "npm install && npm run dev"
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3000
+      ALLOWED_ORIGINS: http://localhost:5173,http://localhost:5174
+      # Le mot de passe est séparé de l'adresse : il peut ainsi contenir des caractères spéciaux.
+      DATABASE_URL: postgresql://${POSTGRES_USER}@db:5432/${POSTGRES_DB}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./server:/app
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
   db_data:

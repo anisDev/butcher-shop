@@ -52,21 +52,25 @@ Le catalogue vient avant la connexion, car il se consulte sans compte (`CMD-8`).
 | Comment lancer `server` ? | Node.js exécute directement le TypeScript | `DT-25` |
 | Quel port ? | 3000, accessible uniquement depuis cette machine, comme PostgreSQL | Pas d'accès depuis le réseau en développement |
 | Les migrations se lancent-elles avec `server` ? | Non, avec une commande séparée | Le responsable du projet garde la main sur les migrations |
+| Que faire si T01 n'est pas encore fusionnée ? | Partir de la branche de T01 | T02 a besoin de ses tables. T01 doit donc être fusionnée avant T02 |
+| Que lit le repository ? | Tout le catalogue, même désactivé | Le choix de ce qui est visible est une règle métier, donc dans `services` |
+| Comment transmettre le mot de passe de la base dans Docker ? | À part de l'adresse, avec `PGPASSWORD` | Un caractère spécial ne casse pas l'adresse |
+| Combien de temps attendre PostgreSQL ? | 5 secondes, pour se connecter et pour chaque requête | Une base bloquée accepte les requêtes sans répondre : mieux vaut une erreur claire qu'une attente sans fin |
 
 Le format exact des réponses est dans [API](../technique/api.md).
 
 ## Étapes
 
-- [ ] 1. Ajouter Hono et créer l'application, séparée de son démarrage pour pouvoir la tester sans ouvrir de port.
-- [ ] 2. Lire la configuration (port, adresse de la base, origines autorisées) et refuser de démarrer s'il manque une valeur.
-- [ ] 3. Mettre en place le format d'erreur commun et l'accès limité à `store` et `admin`.
-- [ ] 4. Créer `GET /health`, qui vérifie aussi la connexion à PostgreSQL.
-- [ ] 5. Créer le repository du catalogue, qui lit les catégories, les articles et les variantes.
-- [ ] 6. Créer le service du catalogue : éléments visibles, ordre et disponibilité.
-- [ ] 7. Créer la route `GET /catalog`.
-- [ ] 8. Tester le service règle par règle, puis le repository et la route sur la base de test.
-- [ ] 9. Ajouter `server` à `docker-compose.yml`, démarré quand PostgreSQL est prêt.
-- [ ] 10. Mettre à jour `.env.example`, le `README.md` et l'état actuel dans [Architecture](../technique/architecture.md).
+- [x] 1. Ajouter Hono et créer l'application, séparée de son démarrage pour pouvoir la tester sans ouvrir de port.
+- [x] 2. Lire la configuration (port, adresse de la base, origines autorisées) et refuser de démarrer s'il manque une valeur.
+- [x] 3. Mettre en place le format d'erreur commun et l'accès limité à `store` et `admin`.
+- [x] 4. Créer `GET /health`, qui vérifie aussi la connexion à PostgreSQL.
+- [x] 5. Créer le repository du catalogue, qui lit les catégories, les articles et les variantes.
+- [x] 6. Créer le service du catalogue : éléments visibles, ordre et disponibilité.
+- [x] 7. Créer la route `GET /catalog`.
+- [x] 8. Tester le service règle par règle, puis le repository et la route sur la base de test.
+- [x] 9. Ajouter `server` à `docker-compose.yml`, démarré quand PostgreSQL est prêt.
+- [x] 10. Mettre à jour `.env.example`, le `README.md` et l'état actuel dans [Architecture](../technique/architecture.md).
 
 ## Critères de fin
 
@@ -97,3 +101,5 @@ Remplie par le skill `verify-task`.
 | Date | Statut | Note |
 | --- | --- | --- |
 | 2027-01-01 | To do | Planning écrit, questions métier tranchées (`CAT-10`, `CAT-11`, `CAT-12`) |
+| 2027-01-01 | In progress | Développement commencé sur la branche `t02-creer-l-api-du-catalogue`, à partir de celle de T01 |
+| 2027-01-01 | Implemented | `GET /catalog` et `GET /health`, 60 tests au total dans `server` |

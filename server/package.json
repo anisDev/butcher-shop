@@ -13,14 +13,18 @@
     "db:emit": "prisma contract emit",
     "db:plan": "prisma contract emit && prisma migration plan",
     "db:migrate": "prisma db migrate",
-    "db:seed": "node prisma/seed.ts"
+    "db:seed": "node prisma/seed.ts",
+    "dev": "node --watch src/main.ts",
+    "start": "node src/main.ts"
   },
   "dependencies": {
+    "@hono/node-server": "^2.2.0",
     "@prisma/orm-family-sql": "^8.0.1",
     "@prisma/orm-framework": "^8.0.1",
     "@prisma/orm-postgres": "^8.0.1",
     "@prisma/orm-target-postgres": "^8.0.1",
     "@prisma/orm-toolchain": "^8.0.1",
+    "hono": "^5.0.8",
     "pg": "^8.23.1",
     "temporal-polyfill": "^1.0.9"
   },

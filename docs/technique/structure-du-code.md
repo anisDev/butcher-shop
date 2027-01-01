@@ -54,6 +54,9 @@ Un composant commence au niveau 1 et monte au niveau 2 quand une deuxième page 
 server/
   prisma/               Schéma (contract.prisma), migrations et données d'exemple
   src/
+    main.ts             Démarrage : configuration, connexion, port
+    app.ts              Assemblage des couches
+    config.ts           Lecture des variables d'environnement
     routes/             Couche 1 : HTTP
     services/           Couche 2 : règles métier
     repositories/       Couche 3 : accès aux données

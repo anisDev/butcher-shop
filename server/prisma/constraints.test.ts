@@ -1,5 +1,6 @@
 import { Client, type QueryResultRow } from 'pg'
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, test } from 'vitest'
+import { clearDatabase } from '../test/database.ts'
 
 // Ces tests écrivent en SQL, sans passer par Prisma : la base doit refuser
 // une donnée incorrecte même si le code de server se trompe.
@@ -50,7 +51,7 @@ beforeAll(() => client.connect())
 afterAll(() => client.end())
 
 beforeEach(async () => {
-  await client.query('TRUNCATE categories, users RESTART IDENTITY CASCADE')
+  await clearDatabase(client)
   const categoryId = await insert('categories', { name: 'Bœuf', position: 0 })
   productId = await insert('products', { category_id: categoryId, name: 'Entrecôte', description: '' })
   variantId = await insert('variants', { ...variant(), name: 'Avec os' })
