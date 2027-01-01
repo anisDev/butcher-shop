@@ -8,6 +8,20 @@ Endpoints de `server`. Les réponses sont en JSON, avec des noms en anglais. L'a
 | --- | --- | --- | --- |
 | `GET /health` | Savoir si `server` et la base fonctionnent | Public | T02 |
 | `GET /catalog` | Lire le catalogue visible par le client | Public | T02 |
+| `GET /pickup-days` | Lire les jours de retrait possibles | Public | T07 |
+| `POST /orders` | Passer une commande | Client | T07 |
+| `GET /orders` et `GET /orders/:id` | Lire ses commandes | Client | T07 |
+| `POST /orders/:id/cancel` | Annuler sa commande | Client | T07 |
+| `GET /admin/orders` et `GET /admin/orders/:id` | Lire toutes les commandes | Administrateur | T08 |
+| `POST /admin/orders/:id/status` | Changer l'étape d'une commande | Administrateur | T08 |
+| `GET /admin/catalog` | Lire tout le catalogue, même désactivé | Administrateur | T10 |
+| `POST` et `PATCH` sur `/admin/categories`, `/admin/products` et `/admin/variants` | Gérer le catalogue | Administrateur | T10 |
+| `GET` et `POST /admin/variants/:id/movements` | Lire et ajouter des mouvements de stock | Administrateur | T11 |
+| `GET /admin/customers` | Chercher un client | Administrateur | T12 |
+| `POST /admin/customers/:id/password-reset` | Créer un lien de réinitialisation | Administrateur | T12 |
+| `GET /admin/statistics` | Lire les statistiques | Administrateur | T14 |
+
+Les endpoints à partir de T07 donnent la direction : leur format exact sera écrit ici pendant leur tâche. Depuis un site, chaque adresse commence par `/api`, que le Worker retire avant de relayer (`DT-28`).
 
 Les endpoints de connexion sont décrits dans [Authentification](authentification.md#endpoints).
 

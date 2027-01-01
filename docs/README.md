@@ -53,13 +53,12 @@ Un numéro de règle ne change jamais et n'est jamais réutilisé.
 
 Les questions métier sont posées au responsable du projet. Les questions techniques sont tranchées dans la tâche concernée, en suivant les décisions déjà prises.
 
-| N° | Question | À trancher avant |
-| --- | --- | --- |
-| Q-1 | Où héberger gratuitement `server` et PostgreSQL ? Le plan gratuit de Cloudflare Workers ne convient pas à bcrypt ([détail](technique/architecture.md#hébergement-de-server)). | La mise en ligne de `server` |
+Aucune pour le moment.
 
 ## Questions tranchées
 
 | N° | Question | Réponse |
 | --- | --- | --- |
+| Q-1 | Où héberger gratuitement `server` et PostgreSQL ? | Render et Neon (`DT-27`) |
 | Q-2 | Facture-t-on le poids commandé ou le poids pesé par le boucher ? | Le poids commandé (`CMD-3`) |
 | Q-3 | Quels outils pour `server` ? | Hono, Prisma et Vitest (`DT-19`, `DT-20`, `DT-21`) |

@@ -43,9 +43,9 @@ L'organisation interne de chaque application est décrite dans [Structure du cod
 | | Développement | En ligne |
 | --- | --- | --- |
 | `store` et `admin` | Docker Compose ou npm | Cloudflare Workers |
-| `server` | Docker Compose ou npm | À choisir (`Q-1`) |
-| PostgreSQL | Docker Compose | À choisir (`Q-1`) |
-| Secrets | Fichier `.env`, non versionné | Secrets GitHub pour le déploiement |
+| `server` | Docker Compose ou npm | Render (`DT-27`), à partir de T03 |
+| PostgreSQL | Docker Compose | Neon (`DT-27`), à partir de T03 |
+| Secrets | Fichier `.env`, non versionné | Réglages de GitHub, Cloudflare et Render |
 
 ## Déploiement
 
@@ -57,9 +57,23 @@ Une pull request lance les mêmes vérifications, sans déployer.
 
 ## Hébergement de `server`
 
-C'est la question ouverte `Q-1`. Deux contraintes sont connues :
+| Élément | Hébergeur | Limites de l'offre gratuite |
+| --- | --- | --- |
+| `store` et `admin` | Cloudflare Workers | [100 000 requêtes relayées par jour](https://developers.cloudflare.com/workers/platform/limits/). Les pages et les images ne comptent pas |
+| `server` | Render, à Francfort | [S'arrête après 15 minutes sans visite](https://render.com/docs/free), puis met environ 1 minute à redémarrer. 750 heures par mois |
+| PostgreSQL 19 | Neon, à Francfort | [1 Go, 100 heures de calcul par mois, retour en arrière limité à 6 heures](https://neon.com/docs/introduction/plans) |
 
-- **bcrypt demande trop de calcul pour Cloudflare Workers gratuit.** Ce plan accorde [10 ms de calcul par requête](https://developers.cloudflare.com/workers/platform/limits/). Un essai local avec `bcryptjs` au coût 10 a pris environ 92 ms.
-- **Les cookies dépendent de l'adresse.** Si `server` est sur un autre domaine que `store` et `admin`, certains navigateurs bloqueront le cookie de session.
+- **Pourquoi pas Cloudflare pour `server`** : son offre gratuite accorde 10 ms de calcul par requête. Un essai avec `bcryptjs` au coût 10 a pris environ 92 ms.
+- **Render déconseille son offre gratuite pour la production.** C'est acceptable pour une démonstration publique (`VIS-5`), pas pour une vraie boucherie. L'offre payante supprime l'arrêt automatique, sans changer le code.
+- **Aucune carte bancaire** n'est enregistrée chez Render : en cas de dépassement, le service est suspendu et non facturé.
 
-Décision `DT-14` : développer d'abord `server` en local avec Docker, comme une application Node.js classique, puis choisir l'hébergeur avant la mise en ligne.
+### Relais des requêtes
+
+```mermaid
+flowchart LR
+    browser([Navigateur]) -->|"/api/…"| worker["Worker de store ou admin"]
+    worker -->|"requête + secret"| server["server (Render)"]
+    server --> db[("PostgreSQL (Neon)")]
+```
+
+Le navigateur n'appelle que l'adresse du site où il se trouve. Le Worker relaie les adresses `/api/…` vers `server`. Le cookie de session est donc accepté par tous les navigateurs, et aucune configuration CORS n'est nécessaire. En développement, Vite fait le même relais.

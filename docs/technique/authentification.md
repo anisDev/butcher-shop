@@ -19,7 +19,8 @@ Les droits de chaque rôle sont dans [Utilisateurs et accès](../metier/06-utili
 | AUT-8 | `server` vérifie la session et le rôle à chaque requête protégée. Cacher un bouton ne suffit pas. | Décidé |
 | AUT-9 | Une adresse inconnue et un mauvais mot de passe donnent le même message d'erreur. | Décidé |
 | AUT-10 | Les essais de connexion sont limités, pour freiner la recherche de mots de passe. | Décidé |
-| AUT-11 | `server` n'accepte que les requêtes venant des adresses de `store` et de `admin`. | Décidé |
+| AUT-11 | `server` n'accepte que les requêtes relayées par `store` et `admin`, reconnues grâce à un secret partagé (`DT-28`). | Décidé |
+| AUT-12 | Une requête qui modifie des données doit venir d'une page de `store` ou de `admin`, vérifiée avec l'en-tête `Origin`. Un autre site ne peut donc pas agir à la place d'un utilisateur connecté. | Décidé |
 
 ## Endpoints
 
@@ -29,6 +30,8 @@ Les droits de chaque rôle sont dans [Utilisateurs et accès](../metier/06-utili
 | `POST /auth/login` | Se connecter | Visiteur |
 | `POST /auth/logout` | Se déconnecter | Utilisateur connecté |
 | `GET /auth/me` | Connaître l'utilisateur connecté et son rôle | Utilisateur connecté |
+| `DELETE /auth/me` | Supprimer son compte (`USR-12`) | Client |
+| `POST /auth/reset-password` | Choisir un nouveau mot de passe avec un lien (`USR-11`) | Visiteur avec un lien |
 
 ## Connexion
 
@@ -62,4 +65,4 @@ sequenceDiagram
 
 Un client peut donc se connecter depuis `admin`, puisque le point de connexion est le même. Il reçoit ensuite `403` sur toute la gestion, et `admin` affiche « Accès refusé ».
 
-Le cookie appartient à `server`. Une connexion faite dans `store` est donc aussi valable dans `admin`, selon le rôle.
+Chaque site relaie les requêtes vers `server` (`DT-28`), donc le cookie appartient au site où l'on se connecte. On se connecte séparément dans `store` et dans `admin`, avec le même compte et le même point de connexion.
