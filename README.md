@@ -8,13 +8,13 @@ Application de gestion d'une boucherie. Son but est de vendre de la viande à de
 | --- | --- | --- |
 | `store/` | Application destinée aux clients | React, Vite, TypeScript |
 | `admin/` | Application de gestion de la boucherie | React, Vite, TypeScript |
-| `server/` | Base de données, puis endpoints utilisés par `store` et `admin` | Prisma, TypeScript |
+| `server/` | Base de données et endpoints utilisés par `store` et `admin` | Hono, Prisma, TypeScript |
 | `docs/` | Spécifications et suivi des tâches | Markdown, Mermaid |
 | `.claude/skills/` | Skills Claude Code pour planifier, développer, vérifier et finaliser une tâche | Markdown |
 
 Les règles et les décisions du projet sont dans [docs/](docs/README.md). Toute évolution commence par là.
 
-Le fichier `docker-compose.yml` lance `store`, `admin` et une base de données PostgreSQL 19.0 pour le développement. Les données sont conservées dans le volume `db_data`.
+Le fichier `docker-compose.yml` lance `store`, `admin`, `server` et une base de données PostgreSQL 19.0 pour le développement. Les données sont conservées dans le volume `db_data`.
 
 ## Démarrage
 
@@ -50,9 +50,17 @@ npm install
 npm run dev
 ```
 
+Pour `server`, il faut Node.js 24.12 ou plus récent, et PostgreSQL lancé avec `docker compose up db`. Si `.env` existait déjà, y ajouter les variables qui manquent, comme dans `.env.example`. Dans un troisième terminal :
+
+```bash
+cd server
+npm install
+npm run dev
+```
+
 ### Base de données
 
-`server` contient le schéma de la base et ses migrations. Il faut Node.js 24.12 ou plus récent, et PostgreSQL lancé avec Docker. Si `.env` existait déjà, y ajouter `DATABASE_URL` comme dans `.env.example`.
+`server` contient le schéma de la base et ses migrations. Elles ne sont pas lancées automatiquement au démarrage.
 
 Créer les tables, puis ajouter les données d'exemple :
 
@@ -68,12 +76,13 @@ npm run db:seed
 | `npm run db:migrate` | Applique les migrations qui manquent |
 | `npm run db:seed` | Ajoute les données d'exemple, seulement si le catalogue est vide |
 | `npm run db:plan -- --name <nom>` | Crée une migration après un changement de `prisma/contract.prisma`, sans l'appliquer |
-| `npm test` | Teste les contraintes, dans une base séparée recréée à chaque fois |
+| `npm test` | Teste `server` et les contraintes, dans une base séparée recréée à chaque fois |
 
 ### Adresses
 
 - Store : http://localhost:5173
 - Admin : http://localhost:5174
+- Server : http://localhost:3000/catalog (accessible uniquement depuis cette machine)
 - PostgreSQL : `localhost:5432` (accessible uniquement depuis cette machine)
 
 ## Déploiement
@@ -99,6 +108,6 @@ Les deux applications sont des démonstrations d'une seule page, avec des donné
 - **Store** : catalogue avec filtres, choix du poids et panier. La commande est simulée.
 - **Admin** : suivi des commandes, prix et stock des produits.
 
-- **Server** : les tables de la base de données existent, avec des données d'exemple. Les endpoints restent à développer.
+- **Server** : lit le catalogue dans la base de données, qui contient des données d'exemple. Il n'est pas encore en ligne.
 
 Les deux applications ne communiquent pas encore entre elles et n'utilisent pas encore la base. Le suivi est dans [docs/tasks/](docs/tasks/README.md).

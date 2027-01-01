@@ -5,7 +5,7 @@
 | N° | Tâche | Statut | Mis à jour |
 | --- | --- | --- | --- |
 | [T01](T01-creer-la-base-de-donnees.md) | Créer la base de données | Verified | 2027-01-01 |
-| [T02](T02-creer-l-api-du-catalogue.md) | Créer l'API du catalogue | To do | 2027-01-01 |
+| [T02](T02-creer-l-api-du-catalogue.md) | Créer l'API du catalogue | Verified | 2027-01-01 |
 
 ## Statuts
 

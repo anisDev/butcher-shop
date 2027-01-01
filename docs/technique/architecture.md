@@ -23,7 +23,7 @@ L'organisation interne de chaque application est décrite dans [Structure du cod
 | --- | --- |
 | `store` | En ligne, avec des données fictives |
 | `admin` | En ligne, avec des données fictives et sans connexion |
-| `server` | Schéma et migrations de la base, sans endpoint |
+| `server` | En développement uniquement, avec la lecture du catalogue |
 | PostgreSQL | En développement uniquement, avec les 8 tables et des données d'exemple |
 
 ## Structure du dépôt
@@ -43,7 +43,7 @@ L'organisation interne de chaque application est décrite dans [Structure du cod
 | | Développement | En ligne |
 | --- | --- | --- |
 | `store` et `admin` | Docker Compose ou npm | Cloudflare Workers |
-| `server` | Docker Compose, à ajouter | À choisir (`Q-1`) |
+| `server` | Docker Compose ou npm | À choisir (`Q-1`) |
 | PostgreSQL | Docker Compose | À choisir (`Q-1`) |
 | Secrets | Fichier `.env`, non versionné | Secrets GitHub pour le déploiement |
 

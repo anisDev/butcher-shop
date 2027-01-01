@@ -45,6 +45,13 @@ Les endpoints de connexion sont décrits dans [Authentification](authentificatio
 | `low` | Stock bas | Poids commandable, arrondi aux 250 g inférieurs |
 | `out` | Épuisé : moins de 250 g | Absent |
 
+## `GET /health`
+
+| Situation | Réponse |
+| --- | --- |
+| PostgreSQL répond | `200` et `{ "status": "ok" }` |
+| PostgreSQL ne répond pas en 5 secondes | `503` et l'erreur `database_unavailable` |
+
 ## Erreurs
 
 Toutes les erreurs ont la même forme :
@@ -52,6 +59,12 @@ Toutes les erreurs ont la même forme :
 ```json
 { "error": { "code": "not_found", "message": "Cette adresse n'existe pas." } }
 ```
+
+| `code` | Statut HTTP | Sens |
+| --- | --- | --- |
+| `not_found` | 404 | L'adresse n'existe pas |
+| `internal_error` | 500 | Erreur imprévue dans `server` |
+| `database_unavailable` | 503 | PostgreSQL ne répond pas |
 
 - `code` est stable : les applications s'en servent pour réagir.
 - `message` est en français et peut être affiché.

@@ -1,6 +1,7 @@
 import { Client } from 'pg'
 import { afterAll, beforeAll, expect, inject, test } from 'vitest'
 import { createDb } from '../src/db/client.ts'
+import { clearDatabase } from '../test/database.ts'
 import { seed } from './seed.ts'
 
 const url = inject('databaseUrl')
@@ -9,7 +10,7 @@ const client = new Client({ connectionString: url })
 
 beforeAll(async () => {
   await client.connect()
-  await client.query('TRUNCATE categories, users RESTART IDENTITY CASCADE')
+  await clearDatabase(client)
   await seed(db)
 })
 
