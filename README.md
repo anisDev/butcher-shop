@@ -54,14 +54,19 @@ npm run dev
 
 ## Déploiement
 
-`store` et `admin` sont prévus pour Cloudflare Workers, avec un Worker par application. Leur configuration se trouve dans `store/wrangler.jsonc` et `admin/wrangler.jsonc`.
+`store` et `admin` sont déployés sur Cloudflare Workers, avec un Worker par application : `butcher-shop-store` et `butcher-shop-admin`. Leur configuration se trouve dans `store/wrangler.jsonc` et `admin/wrangler.jsonc`.
 
-| Réglage Cloudflare | Store | Admin |
-| --- | --- | --- |
-| Nom du Worker | `butcher-shop-store` | `butcher-shop-admin` |
-| Root directory | `store` | `admin` |
-| Build command | `npm run build` | `npm run build` |
-| Deploy command | `npx wrangler deploy` | `npx wrangler deploy` |
+Le workflow GitHub Actions `.github/workflows/ci-cd.yml` s'en charge :
+
+- **Pull request vers `main`** : vérifie le lint, les types, le build et `docker-compose.yml`, sans déployer.
+- **Push sur `main`** : fait les mêmes vérifications, puis déploie les deux applications si tout a réussi.
+
+Il utilise deux secrets, à définir dans les réglages du dépôt GitHub :
+
+| Secret | Contenu |
+| --- | --- |
+| `CLOUDFLARE_API_TOKEN` | Jeton d'API Cloudflare créé avec le modèle « Edit Cloudflare Workers » |
+| `CLOUDFLARE_ACCOUNT_ID` | Identifiant du compte Cloudflare |
 
 ## État du projet
 
