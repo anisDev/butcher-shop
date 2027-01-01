@@ -64,17 +64,17 @@ La connexion, les commandes, le stock et les statistiques ont tous besoin de ces
 
 ## Critères de fin
 
-- [ ] Une seule commande crée les 8 tables dans une base vide.
-- [ ] Les tables correspondent à l'ERD.
-- [ ] Un prix de zéro ou négatif est refusé (`CAT-6`).
-- [ ] Un stock négatif est refusé (`STK-4`).
-- [ ] Un poids de zéro ou négatif est refusé (`CMD-2`).
-- [ ] La même variante deux fois dans une commande est refusée (`CMD-6`).
-- [ ] Une adresse e-mail déjà utilisée ou contenant des majuscules est refusée (`USR-8`).
-- [ ] Un statut, un rôle ou une raison inconnus sont refusés (`CMD-10`, `USR-3`, `STK-3`).
-- [ ] Une commande « Retirée » sans date de retrait est refusée (`STA-3`).
-- [ ] Une variante déjà commandée ne peut pas être supprimée (`CAT-7`).
-- [ ] Dans les données d'exemple, chaque stock est égal à la somme de ses mouvements (`STK-3`).
+- [x] Une seule commande crée les 8 tables dans une base vide.
+- [x] Les tables correspondent à l'ERD.
+- [x] Un prix de zéro ou négatif est refusé (`CAT-6`).
+- [x] Un stock négatif est refusé (`STK-4`).
+- [x] Un poids de zéro ou négatif est refusé (`CMD-2`).
+- [x] La même variante deux fois dans une commande est refusée (`CMD-6`).
+- [x] Une adresse e-mail déjà utilisée ou contenant des majuscules est refusée (`USR-8`).
+- [x] Un statut, un rôle ou une raison inconnus sont refusés (`CMD-10`, `USR-3`, `STK-3`).
+- [x] Une commande « Retirée » sans date de retrait est refusée (`STA-3`).
+- [x] Une variante déjà commandée ne peut pas être supprimée (`CAT-7`).
+- [x] Dans les données d'exemple, chaque stock est égal à la somme de ses mouvements (`STK-3`).
 - [ ] Le lint, les types et les tests réussissent dans GitHub Actions.
 
 ## Questions ouvertes
@@ -83,7 +83,22 @@ Aucune. La mise en ligne attend l'hébergement de PostgreSQL (`Q-1`) : d'ici là
 
 ## Vérification
 
-Remplie par le skill `verify-task`.
+Faite le 2027-01-01, sur une base temporaire vide.
+
+| Contrôle | Résultat |
+| --- | --- |
+| Relecture de toutes les différences avec `main` | Un problème corrigé, décrit ci-dessous |
+| Lint, types et 23 tests de `server`, configuration Docker Compose | Réussis |
+| Lint et build de `store` et de `admin` | Réussis, aucun changement dans leur code |
+| Création des tables dans une base vide | 8 tables, en une commande |
+| Comparaison avec l'ERD | 48 colonnes, aucune différence de nom ou de type |
+| Chaque donnée interdite, essayée directement en SQL | Toutes refusées par la contrainte prévue |
+| Données d'exemple | 9 variantes, stocks tous égaux à la somme de leurs mouvements |
+| Changement du schéma sans migration | Les tests échouent, comme voulu |
+
+**Problème corrigé** : `npm run db:seed` échouait si le catalogue avait été vidé mais que l'administrateur d'exemple existait encore. Il est maintenant réutilisé, et un test le vérifie.
+
+**Pas encore contrôlé** : le job GitHub Actions, qui ne tourne qu'après le push de la branche. Son critère reste donc décoché, et la tâche garde le statut « Implemented ».
 
 ## Historique
 

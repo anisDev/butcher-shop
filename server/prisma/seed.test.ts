@@ -39,6 +39,13 @@ test('STK-3 : chaque stock est égal à la somme de ses mouvements', async () =>
   expect(rows).toEqual([])
 })
 
+test("remplit un catalogue vidé, même si l'administrateur d'exemple existe encore", async () => {
+  await client.query('TRUNCATE categories CASCADE')
+  expect(await seed(db)).toBe(true)
+  expect(await db.orm.public.Product.all()).toHaveLength(9)
+  expect(await db.orm.public.User.all()).toHaveLength(1)
+})
+
 test('ne change rien si la base contient déjà un catalogue', async () => {
   expect(await seed(db)).toBe(false)
   expect(await db.orm.public.Product.all()).toHaveLength(9)

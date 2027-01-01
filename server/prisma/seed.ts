@@ -42,13 +42,17 @@ export async function seed(db: Db): Promise<boolean> {
 
     if (await Category.first()) return false
 
-    const admin = await User.create({
-      email: 'admin@exemple.invalid',
-      fullName: "Administrateur d'exemple",
-      // Ce n'est pas une empreinte valide : personne ne peut se connecter avec ce compte.
-      passwordHash: '!',
-      role: 'admin',
-    })
+    const email = 'admin@exemple.invalid'
+    // Il existe déjà si le catalogue a été vidé sans supprimer les utilisateurs.
+    const admin =
+      (await User.first({ email })) ??
+      (await User.create({
+        email,
+        fullName: "Administrateur d'exemple",
+        // Ce n'est pas une empreinte valide : personne ne peut se connecter avec ce compte.
+        passwordHash: '!',
+        role: 'admin',
+      }))
 
     for (const [position, { category, products }] of catalog.entries()) {
       const { id: categoryId } = await Category.create({ name: category, position })
