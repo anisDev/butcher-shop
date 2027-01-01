@@ -90,7 +90,27 @@ Aucune.
 
 ## Vérification
 
-Remplie par le skill `verify-task`.
+Faite le 2027-01-01, sur la branche, avant la création des comptes Neon et Render.
+
+| Contrôle | Résultat |
+| --- | --- |
+| Relecture du code | Un problème de sécurité mineur, corrigé (voir plus bas) |
+| Lint, types, build et `docker-compose.yml` | Réussis |
+| Tests | 93 réussis : 65 dans `server`, 14 dans `store`, 14 dans `admin` |
+| Simulation de la production : base neuve, `server` avec Node.js 26 et vrais Workers en local | 9 produits depuis chaque site. `403` sans le secret |
+| Adresse `/api/…` inconnue | Erreur JSON `not_found`, même ouverte comme une page |
+| `server` arrêté, ou plus de 20 secondes sans réponse | `503` et `server_starting` |
+| Migration manquante, puis base plus récente que le code | `503` et `migration_missing`, puis `200` |
+| Script de déploiement, avec un faux Render (pendant le développement) | S'arrête si Render refuse, si un secret manque ou si l'ancienne version reste en ligne |
+| Secrets | Aucun dans le dépôt ni dans les journaux de `server` et des Workers |
+| Interface à 375, 768 et 1280 px | Pages inchangées, rien ne déborde, aucune erreur dans la console |
+
+**Problème corrigé** : en développement, un appareil du réseau local pouvait appeler `server` en passant par `store` ou `admin`. Leurs ports sont maintenant limités à la machine, comme ceux de `server` et de la base.
+
+**Contrôles impossibles pour le moment** :
+
+- Les deux critères sur GitHub Actions demandent de pousser la branche.
+- Les critères « En ligne » demandent les comptes et la fusion.
 
 ## Historique
 
@@ -99,3 +119,4 @@ Remplie par le skill `verify-task`.
 | 2027-01-01 | To do | Planning écrit |
 | 2027-01-01 | In progress | Développement commencé |
 | 2027-01-01 | Implemented | Code et configuration prêts. Les étapes 1, 8 et 9 attendent le responsable du projet |
+| 2027-01-01 | Implemented | Vérification faite. Il reste les critères qui demandent GitHub et les comptes |

@@ -80,10 +80,12 @@ npm run db:seed
 
 ### Adresses
 
+Elles sont accessibles uniquement depuis cette machine.
+
 - Store : http://localhost:5173
 - Admin : http://localhost:5174
-- Server : http://localhost:3000/health (accessible uniquement depuis cette machine)
-- PostgreSQL : `localhost:5432` (accessible uniquement depuis cette machine)
+- Server : http://localhost:3000/health
+- PostgreSQL : `localhost:5432`
 
 `server` refuse une requête directe sans le secret `PROXY_SECRET`, sauf `/health`. Passer par un site, qui l'ajoute : http://localhost:5173/api/catalog
 
