@@ -33,6 +33,9 @@ stateDiagram-v2
 | CMD-9 | Le client paie et retire sa commande à la boucherie. | Décidé |
 | CMD-10 | Seules les étapes du schéma ci-dessus sont possibles. « Retirée » et « Annulée » sont définitives. | Décidé |
 | CMD-11 | Le client peut annuler sa commande tant qu'elle est « À préparer ». L'administrateur peut aussi annuler une commande « Prête ». | Décidé |
+| CMD-12 | Le client choisit son jour de retrait en commandant : du mardi au samedi, au plus tôt le lendemain et au plus tard 7 jours après, à l'heure de Paris. | Décidé |
+| CMD-13 | Le client suit l'étape de ses commandes dans « Mes commandes ». Aucun e-mail n'est envoyé. | Décidé |
+| CMD-14 | L'administrateur voit les commandes par jour de retrait, avec le nom et le téléphone du client. | Décidé |
 
 ## Critères d'acceptation
 
@@ -42,3 +45,5 @@ stateDiagram-v2
 - **CMD-7** : pour un panier de deux variantes dont une épuisée, aucune commande n'est créée et aucun stock ne baisse.
 - **CMD-10** : une commande « Retirée » ne peut plus devenir « Annulée ».
 - **CMD-11** : un client ne peut pas annuler une commande « Prête ».
+- **CMD-12** : un vendredi, le client peut choisir samedi, puis du mardi au vendredi suivants. Il ne peut choisir ni le jour même, ni dimanche, ni lundi.
+- **CMD-13** : quand l'administrateur marque une commande « Prête », le client le voit en rechargeant la page.

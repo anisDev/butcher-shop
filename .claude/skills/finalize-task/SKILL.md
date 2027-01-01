@@ -1,6 +1,6 @@
 ---
 name: finalize-task
-description: Finalise une tâche vérifiée de Butcher Shop (T01, T02…) avec un dernier contrôle, la fusion dans main, puis la vérification des sites en ligne sur Cloudflare. Lancé uniquement par l'utilisateur.
+description: Finalise une tâche vérifiée de Butcher Shop (T01, T02…) avec un dernier contrôle, la fusion dans main, puis la vérification en ligne des sites, de server et de la base. Lancé uniquement par l'utilisateur.
 argument-hint: <numéro, par exemple T01>
 disable-model-invocation: true
 ---
@@ -15,7 +15,9 @@ Si le numéro manque, prendre la tâche « Verified » qui n'est pas encore fusi
 
 ## 1. Dernier contrôle
 
-- La tâche est « Verified », tous ses critères de fin sont cochés et aucune question métier n'est ouverte.
+- La tâche est « Verified » et aucune question métier n'est ouverte.
+- Tous ses critères de fin sont cochés, sauf ceux de la partie « En ligne », contrôlés à l'étape 4.
+- Si la tâche ajoute une migration, l'utilisateur confirme l'avoir appliquée en production (`DT-30`), avec la commande du `README.md`. Ne jamais l'appliquer à sa place.
 - Tout est commité sur la branche de la tâche. Y intégrer la dernière version de `main`.
 - Le lint, les types, les tests, le build et la configuration Docker Compose réussissent.
 - Relire une dernière fois les différences avec `main` : règles respectées, code bien placé, documents à jour, aucun secret ni fichier oublié.
@@ -31,10 +33,18 @@ Si quelque chose doit être corrigé, remettre la tâche à « In progress », n
 ## 3. Contrôler le déploiement
 
 1. Trouver l'exécution GitHub Actions du commit fusionné sur `main` et attendre sa fin.
-2. Vérifier que le job « Déployer » de chaque site a réussi.
+2. Vérifier que le job « Déployer server », puis celui de chaque site, ont réussi. Si « Déployer server » échoue, l'ancienne version reste en ligne et les sites ne sont pas déployés : chercher d'abord une migration oubliée.
 3. Lire l'adresse de chaque site dans le journal de son job de déploiement : `gh run view --job <id> --log`, ligne contenant `workers.dev`.
 
-## 4. Contrôler les sites en ligne
+## 4. Contrôler en ligne
+
+`server` et la base, depuis l'adresse de chaque site :
+
+- `/api/health` répond `200` avec le commit fusionné dans `version`, ce qui prouve aussi que les migrations sont appliquées ;
+- `/api/catalog` renvoie le catalogue ;
+- l'adresse de Render, appelée directement sur `/catalog`, répond `403`.
+
+Après 15 minutes sans visite, `server` met environ une minute à redémarrer. Un premier `503` avec le code `server_starting` est donc normal : réessayer.
 
 Ouvrir `store` et `admin` en production, même si un seul a changé :
 
@@ -52,7 +62,7 @@ Ne pas créer, modifier ou supprimer de vraies données en production. Si un con
 Selon le résultat :
 
 - **Tout est en ligne et contrôlé** : passer la tâche à « Published ».
-- **Une partie n'a pas encore d'hébergement**, comme `server` ou la base de données : garder « Verified » et noter « Fusionnée, en attente d'hébergement ». Écrire « Published » serait faux.
+- **Un contrôle en ligne n'a pas pu être fait** : garder « Verified » et noter ce qui manque. Écrire « Published » serait faux.
 
 Commiter cette mise à jour du suivi sur `main` avec `[skip ci]` dans le message, pour ne pas relancer un déploiement identique, puis pousser.
 

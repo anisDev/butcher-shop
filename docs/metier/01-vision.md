@@ -4,7 +4,7 @@
 
 Butcher Shop permet à une boucherie de vendre de la viande à ses clients et de gérer son activité.
 
-C'est un projet personnel de veille technique, sans but commercial.
+C'est un projet personnel de veille technique, sans but commercial. En production, c'est une démonstration publique : la boucherie est fictive, mais tout le parcours de commande fonctionne.
 
 ## Acteurs
 
@@ -21,6 +21,8 @@ C'est un projet personnel de veille technique, sans but commercial.
 | VIS-2 | `admin` est l'application de l'administrateur. | Décidé |
 | VIS-3 | `server` applique les règles métier, pour les deux applications. | Décidé |
 | VIS-4 | `store` et `admin` peuvent afficher un calcul ou contrôler une saisie pour le confort, mais seul le résultat de `server` compte. | Décidé |
+| VIS-5 | `store` indique clairement, avant l'inscription et avant la commande, que la boucherie est fictive et qu'aucune viande n'est vendue. | Décidé |
+| VIS-6 | `store` affiche une adresse e-mail de contact réservée au projet, et une page qui explique quelles données sont gardées et pourquoi. | Décidé |
 
 ## Vocabulaire
 
@@ -40,5 +42,6 @@ Les mêmes mots sont utilisés dans les documents, les écrans et les échanges.
 - Paiement en ligne
 - Livraison
 - Promotions et codes de réduction
-- Envoi d'e-mails, dont le mot de passe oublié
+- Envoi d'e-mails. Un mot de passe oublié passe par l'administrateur (`USR-11`)
+- Créneaux horaires de retrait
 - Plusieurs boucheries

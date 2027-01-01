@@ -80,26 +80,94 @@ npm run db:seed
 
 ### Adresses
 
+Elles sont accessibles uniquement depuis cette machine.
+
 - Store : http://localhost:5173
 - Admin : http://localhost:5174
-- Server : http://localhost:3000/catalog (accessible uniquement depuis cette machine)
-- PostgreSQL : `localhost:5432` (accessible uniquement depuis cette machine)
+- Server : http://localhost:3000/health
+- PostgreSQL : `localhost:5432`
+
+`server` refuse une requête directe sans le secret `PROXY_SECRET`, sauf `/health`. Passer par un site, qui l'ajoute : http://localhost:5173/api/catalog
 
 ## Déploiement
 
-`store` et `admin` sont déployés sur Cloudflare Workers, avec un Worker par application : `butcher-shop-store` et `butcher-shop-admin`. Leur configuration se trouve dans `store/wrangler.jsonc` et `admin/wrangler.jsonc`.
+| Partie | Hébergeur | Configuration |
+| --- | --- | --- |
+| `store` et `admin` | Cloudflare Workers : `butcher-shop-store` et `butcher-shop-admin` | `store/wrangler.jsonc` et `admin/wrangler.jsonc` |
+| `server` | Render : `butcher-shop-server` | `render.yaml` |
+| PostgreSQL 19 | Neon | Console de Neon |
+
+Chaque site a un Worker (`worker/index.ts`) qui relaie les adresses `/api/…` vers `server` avec un secret partagé.
 
 Le workflow GitHub Actions `.github/workflows/ci-cd.yml` s'en charge :
 
-- **Pull request vers `main`** : vérifie le lint, les types, le build, les tests de `server` et `docker-compose.yml`, sans déployer.
-- **Push sur `main`** : fait les mêmes vérifications, puis déploie les deux applications si tout a réussi. `server` n'est pas encore déployé.
+- **Pull request vers `main`** : vérifie le lint, les types, le build, les tests et `docker-compose.yml`, sans déployer.
+- **Push sur `main`** : fait les mêmes vérifications, puis déploie `server`, attend que sa nouvelle version réponde, et déploie ensuite `store` et `admin`. Au premier échec, la suite n'est pas déployée.
 
-Il utilise deux secrets, à définir dans les réglages du dépôt GitHub :
+Il utilise ces valeurs, à définir dans les réglages du dépôt GitHub :
 
 | Secret | Contenu |
 | --- | --- |
 | `CLOUDFLARE_API_TOKEN` | Jeton d'API Cloudflare créé avec le modèle « Edit Cloudflare Workers » |
 | `CLOUDFLARE_ACCOUNT_ID` | Identifiant du compte Cloudflare |
+| `RENDER_DEPLOY_HOOK_URL` | Adresse de déploiement de `server`, dans Render : Settings > Deploy Hook |
+| `PROXY_SECRET` | Secret partagé, créé par Render : Environment > `PROXY_SECRET`. GitHub Actions le transmet aux deux Workers |
+
+| Variable | Contenu |
+| --- | --- |
+| `SERVER_URL` | Adresse publique de `server`, sans `/` à la fin, comme `https://butcher-shop-server.onrender.com` |
+
+### Première mise en ligne
+
+Render lit `render.yaml` dans `main`. Le service se crée donc après la fusion. D'ici là, le job « Déployer server » échoue et les sites gardent leur version précédente.
+
+1. Dans [Neon](https://console.neon.tech), créer un projet PostgreSQL **19** dans la région **Frankfurt**. Copier son adresse de connexion directe, c'est-à-dire avec l'option « Connection pooling » désactivée.
+2. Créer les tables et les données d'exemple, avec les commandes de la partie suivante.
+3. Fusionner dans `main`.
+4. Dans [Render](https://dashboard.render.com), choisir New > Blueprint, puis ce dépôt et la branche `main`. Coller l'adresse de Neon dans `DATABASE_URL`. Ne pas enregistrer de carte bancaire.
+5. Enregistrer les valeurs dans GitHub. Chaque secret est demandé sans être affiché :
+
+   ```bash
+   gh secret set RENDER_DEPLOY_HOOK_URL
+   ```
+
+   ```bash
+   gh secret set PROXY_SECRET
+   ```
+
+   ```bash
+   gh variable set SERVER_URL
+   ```
+
+6. Dans l'onglet Actions de GitHub, ouvrir la dernière exécution et choisir « Re-run failed jobs ».
+
+### Appliquer une migration en production
+
+À faire **avant** de fusionner une tâche qui contient une migration, depuis la branche de cette tâche. L'ancienne version de `server` continue à fonctionner avec la nouvelle base.
+
+La commande demande l'adresse de Neon sans l'afficher, et l'oublie ensuite :
+
+```bash
+(cd server && printf 'Adresse Neon : ' && read -rs DATABASE_URL && echo && export DATABASE_URL && npm run db:migrate -- --no-advance-ref)
+```
+
+La première fois seulement, ajouter ensuite les données d'exemple :
+
+```bash
+(cd server && printf 'Adresse Neon : ' && read -rs DATABASE_URL && echo && export DATABASE_URL && npm run db:seed)
+```
+
+Si une migration est oubliée, `GET /health` répond `503`, Render garde l'ancienne version en ligne et GitHub Actions ne déploie pas les sites. Il suffit alors d'appliquer la migration, puis de relancer les jobs en échec.
+
+### Revenir en arrière
+
+| Problème | Solution |
+| --- | --- |
+| Une version ne fonctionne pas | Sur GitHub, ouvrir sa pull request, choisir « Revert », puis fusionner. Tout est vérifié et redéployé |
+| C'est urgent | Remettre la version précédente avec « Rollback » dans Render, ou dans les déploiements du Worker sur Cloudflare. Faire ensuite le « Revert » |
+| Des données sont perdues | Dans Neon, restaurer la base à un moment des 6 dernières heures |
+
+Ne pas annuler une migration : elle ajoute sans rien casser, donc l'ancien code fonctionne avec la nouvelle base. Pour la corriger, en créer une nouvelle.
 
 ## État du projet
 
@@ -108,6 +176,6 @@ Les deux applications sont des démonstrations d'une seule page, avec des donné
 - **Store** : catalogue avec filtres, choix du poids et panier. La commande est simulée.
 - **Admin** : suivi des commandes, prix et stock des produits.
 
-- **Server** : lit le catalogue dans la base de données, qui contient des données d'exemple. Il n'est pas encore en ligne.
+- **Server** : lit le catalogue dans la base de données, qui contient des données d'exemple. Sa mise en ligne est prête, mais les comptes Neon et Render restent à créer.
 
-Les deux applications ne communiquent pas encore entre elles et n'utilisent pas encore la base. Le suivi est dans [docs/tasks/](docs/tasks/README.md).
+Les deux sites peuvent appeler `server` avec `/api/…`, mais leurs pages ne l'utilisent pas encore. Le suivi est dans [docs/tasks/](docs/tasks/README.md).

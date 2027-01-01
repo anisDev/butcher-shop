@@ -91,6 +91,16 @@ erDiagram
 
 Lecture : `||` veut dire « un seul », `o|` « zéro ou un », `o{` « zéro ou plusieurs » et `|{` « un ou plusieurs ».
 
+## Évolutions prévues
+
+L'ERD ci-dessus montre les tables qui existent. Chaque tâche ci-dessous ajoute sa migration, puis met l'ERD à jour.
+
+| Tâche | Changement | Règle |
+| --- | --- | --- |
+| [T05](../tasks/T05-creer-l-api-des-comptes.md) | `users.phone`, vide pour un administrateur | `USR-10` |
+| [T07](../tasks/T07-creer-l-api-des-commandes.md) | `orders.pickup_date`, et `orders.request_key` unique | `CMD-12` |
+| [T12](../tasks/T12-aider-et-supprimer-un-compte.md) | Table `password_resets`, et `users.deleted_at` | `USR-11`, `USR-12` |
+
 ## Domaines
 
 | Domaine | Tables | Spécification |

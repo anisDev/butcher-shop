@@ -6,20 +6,21 @@ import { seed } from '../prisma/seed.ts'
 import { clearDatabase } from '../test/database.ts'
 import { createApp } from './app.ts'
 import { createDb, type Db } from './db/client.ts'
+import { readKnownMigrations, type Migration } from './db/migrations.ts'
 import type { Catalog } from './services/catalog.ts'
 
-const store = 'http://localhost:5173'
-const admin = 'http://localhost:5174'
-const allowedOrigins = [store, admin]
+const proxySecret = 'secret-de-test-assez-long-pour-etre-accepte'
+const options = { proxySecret, version: 'abc123' }
+const fromProxy = { headers: { 'X-Proxy-Secret': proxySecret } }
 
 const url = inject('databaseUrl')
 const client = new Client({ connectionString: url })
 const db = createDb(url)
-const app = createApp({ db, allowedOrigins })
+const app = createApp({ db, ...options })
 
 // Aucun PostgreSQL n'écoute sur ce port.
 const offlineDb = createDb('postgresql://secret-user:secret-password@127.0.0.1:1/none')
-const offlineApp = createApp({ db: offlineDb, allowedOrigins })
+const offlineApp = createApp({ db: offlineDb, ...options })
 
 beforeAll(() => client.connect())
 afterAll(async () => {
@@ -35,7 +36,7 @@ describe('GET /catalog', () => {
   })
 
   const getCatalog = async () => {
-    const response = await app.request('/catalog')
+    const response = await app.request('/catalog', fromProxy)
     expect(response.status).toBe(200)
     return (await response.json()) as Catalog
   }
@@ -80,7 +81,7 @@ describe('GET /health', () => {
   test('répond 200 quand PostgreSQL répond', async () => {
     const response = await app.request('/health')
     expect(response.status).toBe(200)
-    expect(await response.json()).toEqual({ status: 'ok' })
+    expect(await response.json()).toEqual({ status: 'ok', version: 'abc123' })
   })
 
   test('répond 503 quand PostgreSQL ne répond pas', async () => {
@@ -111,39 +112,79 @@ describe('base bloquée', () => {
 
   test('GET /health répond 503 au lieu d’attendre sans fin', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {})
-    const response = await createApp({ db: frozenDb, allowedOrigins }).request('/health')
+    const response = await createApp({ db: frozenDb, ...options }).request('/health')
     expect(response.status).toBe(503)
     expect(String(log.mock.calls[0]?.[1])).toContain('timeout')
     log.mockRestore()
   })
 })
 
-describe('AUT-11 : origines', () => {
-  test.each([store, admin])('une page de %s peut lire la réponse', async (origin) => {
-    const response = await app.request('/health', { headers: { Origin: origin } })
-    expect(response.headers.get('Access-Control-Allow-Origin')).toBe(origin)
+describe('DT-30, DT-31 : migrations', () => {
+  const known = readKnownMigrations()
+  const health = (knownMigrations: Migration[], database = db) =>
+    createApp({ db: database, ...options, knownMigrations }).request('/health')
+
+  test('le code connaît au moins une migration', () => {
+    expect(known).not.toHaveLength(0)
   })
 
-  test('une page d’un autre site ne peut pas la lire', async () => {
-    const response = await app.request('/health', { headers: { Origin: 'https://exemple.invalid' } })
-    expect(response.headers.has('Access-Control-Allow-Origin')).toBe(false)
+  test("répond 503 s'il manque une migration, et donne son nom dans les journaux", async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const response = await health([...known, { name: '20990101T0000_next', hash: 'unknown' }])
+    expect(response.status).toBe(503)
+    expect(await response.json()).toMatchObject({ error: { code: 'migration_missing' } })
+    expect(log.mock.calls[0]).toContain('20990101T0000_next')
+    log.mockRestore()
+  })
+
+  test('accepte une base plus récente que le code', async () => {
+    expect((await health(known.slice(0, -1))).status).toBe(200)
+  })
+
+  test("répond 503 si la base n'a jamais été migrée", async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const emptyUrl = new URL(url)
+    emptyUrl.pathname = 'template1'
+    const emptyDb = createDb(emptyUrl.href)
+    const response = await health(known, emptyDb)
+    expect(response.status).toBe(503)
+    expect(await response.json()).toMatchObject({ error: { code: 'migration_missing' } })
+    await emptyDb.close()
+    log.mockRestore()
+  })
+})
+
+describe('AUT-11 : secret partagé', () => {
+  test.each([
+    ['sans secret', {}],
+    ['avec un mauvais secret', { 'X-Proxy-Secret': 'faux' }],
+    ['avec le début du secret', { 'X-Proxy-Secret': proxySecret.slice(0, -1) }],
+  ])('refuse une requête %s', async (_, headers) => {
+    for (const path of ['/catalog', '/inconnu']) {
+      const response = await app.request(path, { headers })
+      expect(response.status).toBe(403)
+      expect(await response.json()).toMatchObject({ error: { code: 'forbidden' } })
+    }
+  })
+
+  test("GET /health reste accessible à l'hébergeur", async () => {
+    expect((await app.request('/health')).status).toBe(200)
   })
 })
 
 describe('DT-26 : erreurs', () => {
   test('une adresse inconnue répond 404', async () => {
-    const response = await app.request('/inconnu')
+    const response = await app.request('/inconnu', fromProxy)
     expect(response.status).toBe(404)
     expect(await response.json()).toEqual({
       error: { code: 'not_found', message: "Cette adresse n'existe pas." },
     })
   })
 
-  test('une erreur interne répond 500, lisible par store et sans détail technique', async () => {
+  test('une erreur interne répond 500, sans détail technique', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {})
-    const response = await offlineApp.request('/catalog', { headers: { Origin: store } })
+    const response = await offlineApp.request('/catalog', fromProxy)
     expect(response.status).toBe(500)
-    expect(response.headers.get('Access-Control-Allow-Origin')).toBe(store)
     expect(await response.json()).toEqual({
       error: { code: 'internal_error', message: 'Une erreur est survenue. Réessayez plus tard.' },
     })

@@ -17,7 +17,11 @@ src/
   api/                  Appels à server
   lib/                  Fonctions simples : formats, calculs d'affichage
   router.tsx            Liste des routes
+worker/
+  index.ts              Relais de /api/… vers server, exécuté par Cloudflare
 ```
+
+`worker/index.ts` est identique dans `store` et `admin` : une modification se fait dans les deux.
 
 ### Conteneurs et composants
 
@@ -60,7 +64,7 @@ server/
     routes/             Couche 1 : HTTP
     services/           Couche 2 : règles métier
     repositories/       Couche 3 : accès aux données
-    db/                 Couche 4 : connexion Prisma
+    db/                 Couche 4 : connexion Prisma et liste des migrations du code
   test/                 Préparation de la base de test
 ```
 
@@ -74,7 +78,7 @@ flowchart LR
 | `routes` | Lit la requête, valide son format, vérifie la session et le rôle, choisit le code de réponse | De règle métier, d'accès à la base |
 | `services` | Applique les règles métier, décide des transactions | Connaître HTTP, utiliser Prisma directement |
 | `repositories` | Lit et écrit les données, une responsabilité par domaine | De règle métier |
-| `db` | Crée la connexion Prisma | Le reste |
+| `db` | Crée la connexion Prisma, lit la liste des migrations du code | Le reste |
 
 - Une couche n'appelle que la suivante.
 - Un service signale un refus avec une erreur métier, comme « stock insuffisant ». La route la traduit en code HTTP.
