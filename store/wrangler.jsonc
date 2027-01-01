@@ -2,9 +2,16 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   // Doit être identique au nom du Worker dans Cloudflare.
   "name": "butcher-shop-store",
-  "compatibility_date": "2027-01-01",
+  "compatibility_date": "2026-12-31",
+  "main": "./worker/index.ts",
   "assets": {
     "directory": "./dist/",
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "single-page-application",
+    // Le Worker relaie ces adresses vers server. Toutes les autres restent des fichiers statiques.
+    "run_worker_first": ["/api/*"]
+  },
+  // SERVER_URL et PROXY_SECRET sont envoyés par GitHub Actions pendant le déploiement.
+  "secrets": {
+    "required": ["PROXY_SECRET"]
   }
 }

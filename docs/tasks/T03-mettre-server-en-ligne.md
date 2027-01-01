@@ -41,34 +41,48 @@
 | Dans quel ordre déployer ? | `server`, puis `store` et `admin` | Un site n'appelle jamais un endpoint qui n'existe pas encore |
 | Comment voir une migration oubliée ? | `GET /health` vérifie que la dernière migration connue du code est appliquée. Une base plus récente est acceptée | `DT-30`, `DT-31`. La base est migrée avant la mise en ligne, et l'ancienne version doit continuer à fonctionner |
 | Quelles données en production ? | Les mêmes données d'exemple qu'en développement | La boucherie est fictive (`VIS-5`) |
+| Comment le secret arrive-t-il dans les Workers ? | Render le crée, GitHub Actions le transmet à chaque déploiement | Une seule copie manuelle. Un secret absent arrête le déploiement |
+| Quand créer le service Render ? | Après la fusion, car Render lit `render.yaml` dans `main`. Le premier job « Déployer server » échoue donc, puis il est relancé | Les sites gardent leur version précédente entre-temps |
+| Quelles migrations contrôler ? | Toutes celles du code, par leur empreinte, et pas seulement la dernière | Aussi simple, et un trou est détecté |
+| Combien de temps le Worker attend-il ? | 20 secondes | Une page bloquée une minute semble cassée. Le navigateur peut réessayer |
+| Un relais commun aux deux sites ? | Non, le même fichier dans chaque application | Même règle que les composants ([structure du code](../technique/structure-du-code.md#où-placer-un-composant-)) |
+| D'où part la branche ? | De celle de T02, avec le planning, car ni l'un ni l'autre n'est encore dans `main` | À rejouer sur `main` après leur fusion |
 
 ## Étapes
 
 - [ ] 1. **Responsable du projet** : créer un compte Neon et une base PostgreSQL 19 à Francfort, puis un compte Render, sans carte bancaire.
-- [ ] 2. Remplacer dans `server` la liste d'origines de T02 (`ALLOWED_ORIGINS`) par le contrôle du secret partagé, avec ses tests.
-- [ ] 3. Compléter `GET /health` avec la version du code et le contrôle des migrations.
-- [ ] 4. Créer le Worker qui relaie `/api/…` dans `store` et dans `admin`, avec l'adresse IP du visiteur pour la limite d'essais de T05.
-- [ ] 5. Configurer le même relais dans Vite pour le développement.
-- [ ] 6. Écrire la configuration de Render dans le dépôt, sans secret.
-- [ ] 7. Ajouter le déploiement de `server` à GitHub Actions.
-- [ ] 8. **Responsable du projet** : enregistrer les secrets dans Render, Cloudflare et GitHub, avec les commandes préparées.
-- [ ] 9. **Responsable du projet** : appliquer les migrations et les données d'exemple à la base de production, avec les commandes préparées.
-- [ ] 10. Ajouter `server` et la base au skill `finalize-task` : migrations appliquées, déploiement terminé, `GET /health` correct.
-- [ ] 11. Écrire dans le `README.md` comment déployer, appliquer une migration et revenir en arrière.
+- [x] 2. Remplacer dans `server` la liste d'origines de T02 (`ALLOWED_ORIGINS`) par le contrôle du secret partagé, avec ses tests.
+- [x] 3. Compléter `GET /health` avec la version du code et le contrôle des migrations.
+- [x] 4. Créer le Worker qui relaie `/api/…` dans `store` et dans `admin`, avec l'adresse IP du visiteur pour la limite d'essais de T05.
+- [x] 5. Configurer le même relais dans Vite pour le développement.
+- [x] 6. Écrire la configuration de Render dans le dépôt, sans secret.
+- [x] 7. Ajouter le déploiement de `server` à GitHub Actions.
+- [ ] 8. **Responsable du projet** : enregistrer les secrets dans Render et GitHub, avec les [commandes préparées](../../README.md#première-mise-en-ligne). GitHub Actions les transmet à Cloudflare.
+- [ ] 9. **Responsable du projet** : appliquer les migrations et les données d'exemple à la base de production, avec les [commandes préparées](../../README.md#appliquer-une-migration-en-production).
+- [x] 10. Ajouter `server` et la base au skill `finalize-task` : migrations appliquées, déploiement terminé, `GET /health` correct.
+- [x] 11. Écrire dans le `README.md` comment déployer, appliquer une migration et revenir en arrière.
 
 ## Critères de fin
+
+### Avant la fusion
+
+- [x] Une adresse `/api/…` inconnue renvoie l'erreur JSON commune, et non la page du site.
+- [x] Quand `server` est arrêté, le site reçoit `503` avec le code `server_starting`.
+- [x] Avec une migration manquante, `GET /health` répond `503`.
+- [x] Avec une base plus récente que son code, `server` démarre et répond normalement (`DT-31`).
+- [ ] Un échec de lint, de types ou de tests empêche tout déploiement.
+- [ ] Le lint, les types et les tests réussissent dans GitHub Actions.
+
+### En ligne
+
+Ces critères demandent les comptes et la fusion. Ils sont contrôlés par `finalize-task`.
 
 - [ ] `/api/health` répond `200` depuis les adresses publiques de `store` et de `admin`.
 - [ ] `/api/catalog` renvoie les 9 produits depuis ces deux adresses.
 - [ ] Une requête directe vers l'adresse de Render, sans le secret, reçoit `403` (`AUT-11`).
-- [ ] Une adresse `/api/…` inconnue renvoie l'erreur JSON commune, et non la page du site.
-- [ ] Quand `server` est arrêté, le site reçoit `503` avec le code `server_starting`.
-- [ ] Avec une migration manquante, `GET /health` répond `503`, et l'ancienne version reste en ligne.
-- [ ] Avec une base plus récente que son code, `server` démarre et répond normalement (`DT-31`).
-- [ ] Un échec de lint, de types ou de tests empêche tout déploiement.
+- [ ] Quand la nouvelle version de `server` ne répond pas `200`, l'ancienne reste en ligne.
 - [ ] Aucun secret n'apparaît dans le dépôt ni dans les journaux de GitHub Actions.
 - [ ] Après le contrôle en ligne, T01, T02 et T03 passent à « Published ».
-- [ ] Le lint, les types et les tests réussissent dans GitHub Actions.
 
 ## Questions ouvertes
 
@@ -83,3 +97,5 @@ Remplie par le skill `verify-task`.
 | Date | Statut | Note |
 | --- | --- | --- |
 | 2027-01-01 | To do | Planning écrit |
+| 2027-01-01 | In progress | Développement commencé |
+| 2027-01-01 | Implemented | Code et configuration prêts. Les étapes 1, 8 et 9 attendent le responsable du projet |

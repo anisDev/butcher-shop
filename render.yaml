@@ -1,0 +1,27 @@
+# Configuration de server sur Render (DT-27). Aucun secret ici.
+# https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: butcher-shop-server
+    runtime: node
+    region: frankfurt
+    plan: free
+    branch: main
+    rootDir: server
+    buildCommand: npm ci --omit=dev
+    startCommand: node src/main.ts
+    # Render garde l'ancienne version en ligne tant que cette adresse ne répond pas 200.
+    healthCheckPath: /health
+    # GitHub Actions lance le déploiement, seulement si toutes les vérifications ont réussi.
+    autoDeployTrigger: "off"
+    envVars:
+      - key: NODE_VERSION
+        value: "26"
+      - key: HOST
+        value: 0.0.0.0
+      # Demandée une seule fois par Render, à la création du service.
+      - key: DATABASE_URL
+        sync: false
+      # Créé par Render. À copier dans les secrets GitHub, qui le transmettent à store et à admin.
+      - key: PROXY_SECRET
+        generateValue: true

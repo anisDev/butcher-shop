@@ -13,7 +13,8 @@ export type Config = {
   host: string
   port: number
   databaseUrl: string
-  allowedOrigins: string[]
+  proxySecret: string
+  version: string
 }
 
 function required(env: Env, name: string): string {
@@ -39,14 +40,9 @@ export function getConfig(env: Env = process.env): Config {
     throw new Error('PORT doit être un nombre entre 1 et 65535.')
   }
 
-  const allowedOrigins = required(env, 'ALLOWED_ORIGINS')
-    .split(',')
-    .map((origin) => origin.trim())
-  for (const origin of allowedOrigins) {
-    // Le navigateur envoie une origine exacte : ni chemin, ni « / » à la fin.
-    if (!URL.canParse(origin) || new URL(origin).origin !== origin) {
-      throw new Error(`ALLOWED_ORIGINS contient une origine incorrecte : « ${origin} ».`)
-    }
+  const proxySecret = required(env, 'PROXY_SECRET')
+  if (proxySecret.length < 32) {
+    throw new Error('PROXY_SECRET doit contenir au moins 32 caractères.')
   }
 
   return {
@@ -54,6 +50,8 @@ export function getConfig(env: Env = process.env): Config {
     host: env.HOST || '127.0.0.1',
     port,
     databaseUrl: getDatabaseUrl(env),
-    allowedOrigins,
+    proxySecret,
+    // Render fournit le commit déployé.
+    version: env.RENDER_GIT_COMMIT || 'development',
   }
 }

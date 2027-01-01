@@ -36,6 +36,7 @@ jobs:
           cache-dependency-path: ${{ matrix.app }}/package-lock.json
       - run: npm ci
       - run: npm run lint
+      - run: npm test
       - name: Vérifier les types et construire
         run: npm run build
       - name: Simuler le déploiement
@@ -91,10 +92,31 @@ jobs:
           persist-credentials: false
       - run: docker compose --env-file .env.example config --quiet
 
-  deploy:
-    name: Déployer ${{ matrix.app }}
+  deploy-server:
+    name: Déployer server
     # Ne déploie que si toutes les vérifications ont réussi, et jamais depuis une pull request.
     needs: [check, check-server, docker]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: deploy-server
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Déployer sur Render et attendre la nouvelle version
+        run: .github/scripts/deploy-server.sh
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          SERVER_URL: ${{ vars.SERVER_URL }}
+          COMMIT: ${{ github.sha }}
+
+  deploy:
+    name: Déployer ${{ matrix.app }}
+    # Après server : un site n'appelle jamais un endpoint qui n'existe pas encore.
+    needs: deploy-server
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -120,7 +142,12 @@ jobs:
       - run: npm ci
       - run: npm run build
       - name: Déployer sur Cloudflare
-        run: npx wrangler deploy
+        run: |
+          : "${SERVER_URL:?Variable GitHub absente}" "${PROXY_SECRET:?Secret GitHub absent}"
+          jq --null-input '{PROXY_SECRET: env.PROXY_SECRET}' > "$RUNNER_TEMP/secrets.json"
+          npx wrangler deploy --secrets-file "$RUNNER_TEMP/secrets.json" --var "SERVER_URL:$SERVER_URL"
         env:
+          SERVER_URL: ${{ vars.SERVER_URL }}
+          PROXY_SECRET: ${{ secrets.PROXY_SECRET }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

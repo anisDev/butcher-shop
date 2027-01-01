@@ -2,6 +2,15 @@
 
 Endpoints de `server`. Les réponses sont en JSON, avec des noms en anglais. L'argent est en centimes et le poids en grammes.
 
+## Accès à `server`
+
+`GET /health` est le seul endpoint accessible directement. Le Worker du site ajoute ces en-têtes aux requêtes qu'il relaie. Si le visiteur les envoie lui-même, ils sont remplacés :
+
+| En-tête | Contenu |
+| --- | --- |
+| `X-Proxy-Secret` | Le secret partagé (`AUT-11`). Sans lui, la réponse est `403` |
+| `X-Client-IP` | L'adresse IP du visiteur, donnée par Cloudflare. Vide si elle est inconnue, absente en développement |
+
 ## Endpoints
 
 | Méthode et chemin | Rôle | Accès | Tâche |
@@ -63,8 +72,11 @@ Les endpoints de connexion sont décrits dans [Authentification](authentificatio
 
 | Situation | Réponse |
 | --- | --- |
-| PostgreSQL répond | `200` et `{ "status": "ok" }` |
+| PostgreSQL répond et toutes les migrations connues du code sont appliquées | `200` et `{ "status": "ok", "version": "…" }` |
 | PostgreSQL ne répond pas en 5 secondes | `503` et l'erreur `database_unavailable` |
+| Une migration manque (`DT-30`) | `503` et l'erreur `migration_missing`. Son nom est dans les journaux |
+
+`version` est le commit déployé, ou `development`. Une base plus récente que le code est acceptée (`DT-31`).
 
 ## Erreurs
 
@@ -76,9 +88,12 @@ Toutes les erreurs ont la même forme :
 
 | `code` | Statut HTTP | Sens |
 | --- | --- | --- |
+| `forbidden` | 403 | La requête ne vient pas de `store` ou de `admin` |
 | `not_found` | 404 | L'adresse n'existe pas |
 | `internal_error` | 500 | Erreur imprévue dans `server` |
 | `database_unavailable` | 503 | PostgreSQL ne répond pas |
+| `migration_missing` | 503 | La base n'est pas à jour |
+| `server_starting` | 503 | Réponse du Worker : `server` redémarre ou ne répond pas. Réessayer |
 
 - `code` est stable : les applications s'en servent pour réagir.
 - `message` est en français et peut être affiché.

@@ -5,7 +5,7 @@ import { getConfig, getDatabaseUrl } from './config.ts'
 const env = {
   PORT: '3000',
   DATABASE_URL: 'postgresql://localhost/test',
-  ALLOWED_ORIGINS: 'http://localhost:5173, http://localhost:5174',
+  PROXY_SECRET: 'x'.repeat(32),
 }
 
 test('lit la configuration', () => {
@@ -13,11 +13,12 @@ test('lit la configuration', () => {
     host: '127.0.0.1',
     port: 3000,
     databaseUrl: 'postgresql://localhost/test',
-    allowedOrigins: ['http://localhost:5173', 'http://localhost:5174'],
+    proxySecret: 'x'.repeat(32),
+    version: 'development',
   })
 })
 
-test.each(['PORT', 'DATABASE_URL', 'ALLOWED_ORIGINS'])('refuse de démarrer sans %s', (name) => {
+test.each(['PORT', 'DATABASE_URL', 'PROXY_SECRET'])('refuse de démarrer sans %s', (name) => {
   expect(() => getConfig({ ...env, [name]: undefined })).toThrow(name)
 })
 
@@ -34,9 +35,10 @@ test.each(['abc', '0', '70000', '30.5'])('refuse le port « %s »', (port) => {
   expect(() => getConfig({ ...env, PORT: port })).toThrow('PORT')
 })
 
-test.each(['*', 'localhost:5173', 'http://localhost:5173/', 'http://localhost:5173,'])(
-  'AUT-11 : refuse les origines « %s »',
-  (origins) => {
-    expect(() => getConfig({ ...env, ALLOWED_ORIGINS: origins })).toThrow('ALLOWED_ORIGINS')
-  },
-)
+test('AUT-11 : refuse un secret trop court', () => {
+  expect(() => getConfig({ ...env, PROXY_SECRET: 'x'.repeat(31) })).toThrow('PROXY_SECRET')
+})
+
+test('donne la version déployée par Render', () => {
+  expect(getConfig({ ...env, RENDER_GIT_COMMIT: 'abc123' }).version).toBe('abc123')
+})
