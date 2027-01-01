@@ -120,3 +120,4 @@ Faite le 2027-01-01, sur la branche, avant la création des comptes Neon et Rend
 | 2027-01-01 | Implemented | Code et configuration prêts. Les étapes 1, 8 et 9 attendent le responsable du projet |
 | 2027-01-01 | Implemented | Vérification faite. Il reste les critères qui demandent GitHub et les comptes |
 | 2027-01-01 | Verified | Critères d'avant la fusion réussis, y compris dans GitHub Actions. Branche replacée sur `main` après la fusion de T02 |
+| 2027-01-01 | Verified | Fusionnée dans `main` avec la [pull request](https://github.com/anisDev/butcher-shop/pull/3). Le job « Déployer server » a échoué comme prévu et les sites gardent leur version. Il reste les étapes 1, 8 et 9, puis les critères « En ligne » |
