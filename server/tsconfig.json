@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "target": "es2024",
+    "lib": ["ES2024"],
+    "types": ["node"],
+    "module": "nodenext",
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+
+    /* Node.js exécute directement le TypeScript */
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "noEmit": true,
+
+    /* Contrôles */
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["src", "prisma", "test", "*.ts"],
+  /* Fichiers générés par Prisma */
+  "exclude": ["node_modules", "prisma/migrations"]
+}
