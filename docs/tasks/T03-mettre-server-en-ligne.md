@@ -80,9 +80,9 @@ Ces critères demandent les comptes et la fusion. Ils sont contrôlés par `fina
 - [x] `/api/health` répond `200` depuis les adresses publiques de `store` et de `admin`.
 - [x] `/api/catalog` renvoie les 9 produits depuis ces deux adresses.
 - [x] Une requête directe vers l'adresse de Render, sans le secret, reçoit `403` (`AUT-11`).
-- [ ] Quand la nouvelle version de `server` ne répond pas `200`, l'ancienne reste en ligne.
+- [ ] Quand la nouvelle version de `server` ne répond pas `200`, l'ancienne reste en ligne. **Non testé**, accepté par le responsable du projet d'après la documentation de Render.
 - [x] Aucun secret n'apparaît dans le dépôt ni dans les journaux de GitHub Actions.
-- [ ] Après le contrôle en ligne, T01, T02 et T03 passent à « Published ».
+- [x] Après le contrôle en ligne, T01, T02 et T03 passent à « Published ».
 
 ## Questions ouvertes
 
@@ -130,3 +130,4 @@ Faite le 2027-01-01, sur la branche, avant la création des comptes Neon et Rend
 | 2027-01-01 | Verified | Critères d'avant la fusion réussis, y compris dans GitHub Actions. Branche replacée sur `main` après la fusion de T02 |
 | 2027-01-01 | Verified | Fusionnée dans `main` avec la [pull request](https://github.com/anisDev/butcher-shop/pull/3). Le job « Déployer server » a échoué comme prévu et les sites gardent leur version. Il reste les étapes 1, 8 et 9, puis les critères « En ligne » |
 | 2027-01-02 | Verified | `server`, la base et les deux sites sont en ligne et contrôlés. Un seul critère n'est pas testé |
+| 2027-01-02 | Published | Le responsable du projet accepte le critère non testé |
