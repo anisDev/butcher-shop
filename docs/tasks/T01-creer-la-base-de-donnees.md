@@ -75,7 +75,7 @@ La connexion, les commandes, le stock et les statistiques ont tous besoin de ces
 - [x] Une commande « Retirée » sans date de retrait est refusée (`STA-3`).
 - [x] Une variante déjà commandée ne peut pas être supprimée (`CAT-7`).
 - [x] Dans les données d'exemple, chaque stock est égal à la somme de ses mouvements (`STK-3`).
-- [ ] Le lint, les types et les tests réussissent dans GitHub Actions.
+- [x] Le lint, les types et les tests réussissent dans GitHub Actions.
 
 ## Questions ouvertes
 
@@ -98,7 +98,7 @@ Faite le 2027-01-01, sur une base temporaire vide.
 
 **Problème corrigé** : `npm run db:seed` échouait si le catalogue avait été vidé mais que l'administrateur d'exemple existait encore. Il est maintenant réutilisé, et un test le vérifie.
 
-**Pas encore contrôlé** : le job GitHub Actions, qui ne tourne qu'après le push de la branche. Son critère reste donc décoché, et la tâche garde le statut « Implemented ».
+**GitHub Actions** : ce critère a été contrôlé au début de la finalisation, car le job ne tourne qu'après le push. Tous les jobs ont réussi sur la [pull request](https://github.com/anisDev/butcher-shop/pull/1), dont les 23 tests de `server`.
 
 ## Historique
 
@@ -109,3 +109,4 @@ Faite le 2027-01-01, sur une base temporaire vide.
 | 2027-01-01 | To do | Ajout de l'ordre des catégories (`CAT-11`), décidé pendant le planning de T02 |
 | 2027-01-01 | In progress | Développement commencé sur la branche `t01-creer-la-base-de-donnees` |
 | 2027-01-01 | Implemented | 8 tables, 1 migration, données d'exemple et 22 tests |
+| 2027-01-01 | Verified | Les 12 critères sont réussis, le dernier sur la pull request |
