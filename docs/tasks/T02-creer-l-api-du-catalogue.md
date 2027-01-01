@@ -86,7 +86,7 @@ Le format exact des réponses est dans [API](../technique/api.md).
 - [x] 200 g en stock donne « épuisé », et la variante reste dans la réponse (`CAT-9`, `STK-8`).
 - [x] Une page d'une autre origine que `store` et `admin` ne peut pas lire la réponse (`AUT-11`).
 - [x] Une adresse inconnue répond `404` et une erreur interne `500`, avec le format commun et sans détail technique (`DT-26`).
-- [ ] Le lint, les types et les tests réussissent dans GitHub Actions.
+- [x] Le lint, les types et les tests réussissent dans GitHub Actions.
 
 ## Questions ouvertes
 
@@ -108,7 +108,7 @@ Faite le 2027-01-01, dans un environnement Docker neuf, séparé de celui de dé
 
 **Problème corrigé** : si `DATABASE_URL` était mal écrite, par exemple avec un `#` non encodé, l'erreur affichait toute l'adresse, donc le mot de passe. `server` refuse maintenant de démarrer avec un message clair qui ne la contient pas, et un test le vérifie.
 
-**Pas encore contrôlé** : le job GitHub Actions, qui ne tourne qu'après le push de la branche. Son critère reste donc décoché, et la tâche garde le statut « Implemented ».
+**Contrôlé après le push** : toutes les vérifications GitHub Actions réussissent dans la [pull request](https://github.com/anisDev/butcher-shop/pull/2).
 
 ## Historique
 
@@ -117,3 +117,4 @@ Faite le 2027-01-01, dans un environnement Docker neuf, séparé de celui de dé
 | 2027-01-01 | To do | Planning écrit, questions métier tranchées (`CAT-10`, `CAT-11`, `CAT-12`) |
 | 2027-01-01 | In progress | Développement commencé sur la branche `t02-creer-l-api-du-catalogue`, à partir de celle de T01 |
 | 2027-01-01 | Implemented | `GET /catalog` et `GET /health`, 60 tests au total dans `server` |
+| 2027-01-01 | Verified | Tous les critères réussissent, y compris dans GitHub Actions |
