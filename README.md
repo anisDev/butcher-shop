@@ -52,6 +52,17 @@ npm run dev
 - Admin : http://localhost:5174
 - PostgreSQL : `localhost:5432` (accessible uniquement depuis cette machine)
 
+## Déploiement
+
+`store` et `admin` sont prévus pour Cloudflare Workers, avec un Worker par application. Leur configuration se trouve dans `store/wrangler.jsonc` et `admin/wrangler.jsonc`.
+
+| Réglage Cloudflare | Store | Admin |
+| --- | --- | --- |
+| Nom du Worker | `butcher-shop-store` | `butcher-shop-admin` |
+| Root directory | `store` | `admin` |
+| Build command | `npm run build` | `npm run build` |
+| Deploy command | `npx wrangler deploy` | `npx wrangler deploy` |
+
 ## État du projet
 
 `store` et `admin` contiennent pour l'instant la page de départ de Vite. Les fonctionnalités et le serveur restent à développer.
