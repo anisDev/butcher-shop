@@ -74,18 +74,18 @@ Le format exact des réponses est dans [API](../technique/api.md).
 
 ## Critères de fin
 
-- [ ] `docker compose up` lance `server`, et `GET /health` répond `200`.
-- [ ] Si PostgreSQL est arrêté, `GET /health` répond `503`, sans arrêter `server`.
-- [ ] `GET /catalog` renvoie les 9 produits d'exemple, sans être connecté (`CMD-8`).
-- [ ] Un article ou une variante désactivé n'apparaît pas (`CAT-8`).
-- [ ] Un article sans variante active n'apparaît pas (`CAT-4`).
-- [ ] Une catégorie sans article visible n'apparaît pas (`CAT-12`).
-- [ ] Les catégories suivent l'ordre choisi, puis les articles et les variantes l'ordre alphabétique français (`CAT-11`).
-- [ ] Avec un seuil de 5 kg, 5 kg en stock donne « disponible », sans aucune quantité dans la réponse (`CAT-10`).
-- [ ] Avec un seuil de 5 kg, 4,1 kg en stock donne « stock bas », avec 4 kg restants (`CAT-10`).
-- [ ] 200 g en stock donne « épuisé », et la variante reste dans la réponse (`CAT-9`, `STK-8`).
-- [ ] Une page d'une autre origine que `store` et `admin` ne peut pas lire la réponse (`AUT-11`).
-- [ ] Une adresse inconnue répond `404` et une erreur interne `500`, avec le format commun et sans détail technique (`DT-26`).
+- [x] `docker compose up` lance `server`, et `GET /health` répond `200`.
+- [x] Si PostgreSQL est arrêté, `GET /health` répond `503`, sans arrêter `server`.
+- [x] `GET /catalog` renvoie les 9 produits d'exemple, sans être connecté (`CMD-8`).
+- [x] Un article ou une variante désactivé n'apparaît pas (`CAT-8`).
+- [x] Un article sans variante active n'apparaît pas (`CAT-4`).
+- [x] Une catégorie sans article visible n'apparaît pas (`CAT-12`).
+- [x] Les catégories suivent l'ordre choisi, puis les articles et les variantes l'ordre alphabétique français (`CAT-11`).
+- [x] Avec un seuil de 5 kg, 5 kg en stock donne « disponible », sans aucune quantité dans la réponse (`CAT-10`).
+- [x] Avec un seuil de 5 kg, 4,1 kg en stock donne « stock bas », avec 4 kg restants (`CAT-10`).
+- [x] 200 g en stock donne « épuisé », et la variante reste dans la réponse (`CAT-9`, `STK-8`).
+- [x] Une page d'une autre origine que `store` et `admin` ne peut pas lire la réponse (`AUT-11`).
+- [x] Une adresse inconnue répond `404` et une erreur interne `500`, avec le format commun et sans détail technique (`DT-26`).
 - [ ] Le lint, les types et les tests réussissent dans GitHub Actions.
 
 ## Questions ouvertes
@@ -94,7 +94,21 @@ Aucune. Comme pour T01, cette tâche garde le statut « Verified » après la fu
 
 ## Vérification
 
-Remplie par le skill `verify-task`.
+Faite le 2027-01-01, dans un environnement Docker neuf, séparé de celui de développement.
+
+| Contrôle | Résultat |
+| --- | --- |
+| Relecture de toutes les différences avec `main` | Un problème corrigé, décrit ci-dessous |
+| Lint, types et 62 tests de `server`, configuration Docker Compose | Réussis |
+| Démarrage avec Docker, avec un mot de passe plein de caractères spéciaux | `GET /health` répond `200` |
+| PostgreSQL arrêté, puis relancé | `503`, `server` reste actif, puis `200` sans intervention |
+| `GET /catalog` après des changements faits directement dans la base | Éléments visibles, ordre et disponibilités conformes aux règles |
+| Adresse inconnue et table absente | `404` et `500`, sans détail technique |
+| Lecture depuis un navigateur | Possible depuis `store` et `admin`, bloquée depuis une autre origine |
+
+**Problème corrigé** : si `DATABASE_URL` était mal écrite, par exemple avec un `#` non encodé, l'erreur affichait toute l'adresse, donc le mot de passe. `server` refuse maintenant de démarrer avec un message clair qui ne la contient pas, et un test le vérifie.
+
+**Pas encore contrôlé** : le job GitHub Actions, qui ne tourne qu'après le push de la branche. Son critère reste donc décoché, et la tâche garde le statut « Implemented ».
 
 ## Historique
 

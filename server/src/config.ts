@@ -25,7 +25,12 @@ function required(env: Env, name: string): string {
 }
 
 export function getDatabaseUrl(env: Env = process.env): string {
-  return required(env, 'DATABASE_URL')
+  const url = required(env, 'DATABASE_URL')
+  // L'erreur de new URL() contient l'adresse entière, donc le mot de passe : ne jamais la laisser s'afficher.
+  if (!URL.canParse(url)) {
+    throw new Error('DATABASE_URL est incorrecte. Un caractère spécial dans le mot de passe doit être encodé.')
+  }
+  return url
 }
 
 export function getConfig(env: Env = process.env): Config {
