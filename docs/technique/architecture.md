@@ -23,8 +23,8 @@ L'organisation interne de chaque application est décrite dans [Structure du cod
 | --- | --- |
 | `store` | En ligne, avec des données fictives |
 | `admin` | En ligne, avec des données fictives et sans connexion |
-| `server` | Prêt à être mis en ligne, avec la lecture du catalogue |
-| PostgreSQL | En développement. Base de production à créer, avec les 8 tables et des données d'exemple |
+| `server` | En ligne, avec la lecture du catalogue |
+| PostgreSQL | En ligne, avec les 8 tables et des données d'exemple |
 
 ## Structure du dépôt
 
@@ -44,8 +44,8 @@ L'organisation interne de chaque application est décrite dans [Structure du cod
 | | Développement | En ligne |
 | --- | --- | --- |
 | `store` et `admin` | Docker Compose ou npm | Cloudflare Workers |
-| `server` | Docker Compose ou npm | Render (`DT-27`), à partir de T03 |
-| PostgreSQL | Docker Compose | Neon (`DT-27`), à partir de T03 |
+| `server` | Docker Compose ou npm | Render (`DT-27`) |
+| PostgreSQL | Docker Compose | Neon (`DT-27`) |
 | Secrets | Fichier `.env`, non versionné | Réglages de GitHub, Cloudflare et Render |
 
 ## Déploiement

@@ -176,6 +176,6 @@ Les deux applications sont des démonstrations d'une seule page, avec des donné
 - **Store** : catalogue avec filtres, choix du poids et panier. La commande est simulée.
 - **Admin** : suivi des commandes, prix et stock des produits.
 
-- **Server** : lit le catalogue dans la base de données, qui contient des données d'exemple. Sa mise en ligne est prête, mais les comptes Neon et Render restent à créer.
+- **Server** : lit le catalogue dans la base de données, qui contient des données d'exemple. Il est en ligne.
 
 Les deux sites peuvent appeler `server` avec `/api/…`, mais leurs pages ne l'utilisent pas encore. Le suivi est dans [docs/tasks/](docs/tasks/README.md).

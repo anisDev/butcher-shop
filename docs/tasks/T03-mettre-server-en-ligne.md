@@ -50,15 +50,15 @@
 
 ## Étapes
 
-- [ ] 1. **Responsable du projet** : créer un compte Neon et une base PostgreSQL 19 à Francfort, puis un compte Render, sans carte bancaire.
+- [x] 1. **Responsable du projet** : créer un compte Neon et une base PostgreSQL 19 à Francfort, puis un compte Render, sans carte bancaire.
 - [x] 2. Remplacer dans `server` la liste d'origines de T02 (`ALLOWED_ORIGINS`) par le contrôle du secret partagé, avec ses tests.
 - [x] 3. Compléter `GET /health` avec la version du code et le contrôle des migrations.
 - [x] 4. Créer le Worker qui relaie `/api/…` dans `store` et dans `admin`, avec l'adresse IP du visiteur pour la limite d'essais de T05.
 - [x] 5. Configurer le même relais dans Vite pour le développement.
 - [x] 6. Écrire la configuration de Render dans le dépôt, sans secret.
 - [x] 7. Ajouter le déploiement de `server` à GitHub Actions.
-- [ ] 8. **Responsable du projet** : enregistrer les secrets dans Render et GitHub, avec les [commandes préparées](../../README.md#première-mise-en-ligne). GitHub Actions les transmet à Cloudflare.
-- [ ] 9. **Responsable du projet** : appliquer les migrations et les données d'exemple à la base de production, avec les [commandes préparées](../../README.md#appliquer-une-migration-en-production).
+- [x] 8. **Responsable du projet** : enregistrer les secrets dans Render et GitHub, avec les [commandes préparées](../../README.md#première-mise-en-ligne). GitHub Actions les transmet à Cloudflare.
+- [x] 9. **Responsable du projet** : appliquer les migrations et les données d'exemple à la base de production, avec les [commandes préparées](../../README.md#appliquer-une-migration-en-production).
 - [x] 10. Ajouter `server` et la base au skill `finalize-task` : migrations appliquées, déploiement terminé, `GET /health` correct.
 - [x] 11. Écrire dans le `README.md` comment déployer, appliquer une migration et revenir en arrière.
 
@@ -77,11 +77,11 @@
 
 Ces critères demandent les comptes et la fusion. Ils sont contrôlés par `finalize-task`.
 
-- [ ] `/api/health` répond `200` depuis les adresses publiques de `store` et de `admin`.
-- [ ] `/api/catalog` renvoie les 9 produits depuis ces deux adresses.
-- [ ] Une requête directe vers l'adresse de Render, sans le secret, reçoit `403` (`AUT-11`).
+- [x] `/api/health` répond `200` depuis les adresses publiques de `store` et de `admin`.
+- [x] `/api/catalog` renvoie les 9 produits depuis ces deux adresses.
+- [x] Une requête directe vers l'adresse de Render, sans le secret, reçoit `403` (`AUT-11`).
 - [ ] Quand la nouvelle version de `server` ne répond pas `200`, l'ancienne reste en ligne.
-- [ ] Aucun secret n'apparaît dans le dépôt ni dans les journaux de GitHub Actions.
+- [x] Aucun secret n'apparaît dans le dépôt ni dans les journaux de GitHub Actions.
 - [ ] Après le contrôle en ligne, T01, T02 et T03 passent à « Published ».
 
 ## Questions ouvertes
@@ -109,7 +109,15 @@ Faite le 2027-01-01, sur la branche, avant la création des comptes Neon et Rend
 
 **Contrôlé après le push** : toutes les vérifications GitHub Actions réussissent dans la [pull request](https://github.com/anisDev/butcher-shop/pull/3). Le blocage d'un déploiement est vérifié en lisant les dépendances des jobs (`needs`), sans provoquer de véritable échec : chaque déploiement attend la réussite des jobs précédents.
 
-**Pas encore contrôlé** : les critères « En ligne », qui demandent les comptes et la fusion.
+**Contrôlé en ligne le 2027-01-02**, depuis les adresses publiques de `store` et de `admin` :
+
+- `/api/health` répond `200` avec le commit fusionné, et `/api/catalog` renvoie les 9 produits ;
+- une adresse `/api/…` inconnue renvoie l'erreur JSON commune ;
+- un appel direct à Render reçoit `403`, sans secret comme avec un mauvais secret ;
+- les deux sites s'affichent correctement sur ordinateur et à 375 px, sans erreur dans la console ;
+- les secrets sont masqués dans les journaux de GitHub Actions.
+
+**Pas contrôlé** : le maintien de l'ancienne version quand la nouvelle ne répond pas `200`. Render le décrit dans [sa documentation](https://render.com/docs/health-checks), mais le vérifier demande de déployer volontairement une version en panne.
 
 ## Historique
 
@@ -121,3 +129,4 @@ Faite le 2027-01-01, sur la branche, avant la création des comptes Neon et Rend
 | 2027-01-01 | Implemented | Vérification faite. Il reste les critères qui demandent GitHub et les comptes |
 | 2027-01-01 | Verified | Critères d'avant la fusion réussis, y compris dans GitHub Actions. Branche replacée sur `main` après la fusion de T02 |
 | 2027-01-01 | Verified | Fusionnée dans `main` avec la [pull request](https://github.com/anisDev/butcher-shop/pull/3). Le job « Déployer server » a échoué comme prévu et les sites gardent leur version. Il reste les étapes 1, 8 et 9, puis les critères « En ligne » |
+| 2027-01-02 | Verified | `server`, la base et les deux sites sont en ligne et contrôlés. Un seul critère n'est pas testé |

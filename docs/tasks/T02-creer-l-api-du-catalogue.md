@@ -119,3 +119,4 @@ Faite le 2027-01-01, dans un environnement Docker neuf, séparé de celui de dé
 | 2027-01-01 | Implemented | `GET /catalog` et `GET /health`, 60 tests au total dans `server` |
 | 2027-01-01 | Verified | Tous les critères réussissent, y compris dans GitHub Actions |
 | 2027-01-01 | Verified | Fusionnée dans `main` avec la [pull request](https://github.com/anisDev/butcher-shop/pull/2), en attente d'hébergement de `server` (T03). `store` et `admin` contrôlés en ligne |
+| 2027-01-02 | Published | `server` en ligne sur Render. Les 9 produits sont lus depuis les deux sites |
