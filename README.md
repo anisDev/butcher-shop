@@ -8,7 +8,11 @@ Application de gestion d'une boucherie. Son but est de vendre de la viande à de
 | --- | --- | --- |
 | `store/` | Application destinée aux clients | React, Vite, TypeScript |
 | `admin/` | Application de gestion de la boucherie | React, Vite, TypeScript |
-| `server/` | Endpoints utilisés par `store` et `admin` (vide pour le moment) | À définir |
+| `server/` | Endpoints utilisés par `store` et `admin` (vide pour le moment) | Hono, Prisma, TypeScript |
+| `docs/` | Spécifications et suivi des tâches | Markdown, Mermaid |
+| `.claude/skills/` | Skills Claude Code pour planifier, développer, vérifier et finaliser une tâche | Markdown |
+
+Les règles et les décisions du projet sont dans [docs/](docs/README.md). Toute évolution commence par là.
 
 Le fichier `docker-compose.yml` lance `store`, `admin` et une base de données PostgreSQL 19.0 pour le développement. Les données sont conservées dans le volume `db_data`.
 
