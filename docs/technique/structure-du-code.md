@@ -16,6 +16,7 @@ src/
   hooks/                Logique d'état réutilisable
   api/                  Appels à server
   lib/                  Fonctions simples : formats, calculs d'affichage
+  test/                 Préparation des tests et données d'exemple
   router.tsx            Liste des routes
 worker/
   index.ts              Relais de /api/… vers server, exécuté par Cloudflare
