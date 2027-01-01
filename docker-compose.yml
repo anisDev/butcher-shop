@@ -1,0 +1,43 @@
+# Environnement de développement.
+services:
+  store:
+    image: node:26-slim
+    user: node
+    working_dir: /app
+    command: sh -c "npm install && npm run dev -- --host"
+    volumes:
+      - ./store:/app
+    ports:
+      - "5173:5173"
+
+  admin:
+    image: node:26-slim
+    user: node
+    working_dir: /app
+    command: sh -c "npm install && npm run dev -- --host"
+    volumes:
+      - ./admin:/app
+    ports:
+      - "5174:5174"
+
+  db:
+    image: postgres:19.0
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copier .env.example vers .env}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      # Depuis PostgreSQL 18, le volume se monte ici et non plus dans /data.
+      - db_data:/var/lib/postgresql
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Le service "server" sera ajouté ici quand les endpoints existeront.
+
+volumes:
+  db_data:
