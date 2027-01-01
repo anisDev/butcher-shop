@@ -8,7 +8,7 @@ Application de gestion d'une boucherie. Son but est de vendre de la viande à de
 | --- | --- | --- |
 | `store/` | Application destinée aux clients | React, Vite, TypeScript |
 | `admin/` | Application de gestion de la boucherie | React, Vite, TypeScript |
-| `server/` | Endpoints utilisés par `store` et `admin` (vide pour le moment) | Hono, Prisma, TypeScript |
+| `server/` | Base de données, puis endpoints utilisés par `store` et `admin` | Prisma, TypeScript |
 | `docs/` | Spécifications et suivi des tâches | Markdown, Mermaid |
 | `.claude/skills/` | Skills Claude Code pour planifier, développer, vérifier et finaliser une tâche | Markdown |
 
@@ -50,6 +50,26 @@ npm install
 npm run dev
 ```
 
+### Base de données
+
+`server` contient le schéma de la base et ses migrations. Il faut Node.js 24.12 ou plus récent, et PostgreSQL lancé avec Docker. Si `.env` existait déjà, y ajouter `DATABASE_URL` comme dans `.env.example`.
+
+Créer les tables, puis ajouter les données d'exemple :
+
+```bash
+cd server
+npm install
+npm run db:migrate
+npm run db:seed
+```
+
+| Commande | Rôle |
+| --- | --- |
+| `npm run db:migrate` | Applique les migrations qui manquent |
+| `npm run db:seed` | Ajoute les données d'exemple, seulement si le catalogue est vide |
+| `npm run db:plan -- --name <nom>` | Crée une migration après un changement de `prisma/contract.prisma`, sans l'appliquer |
+| `npm test` | Teste les contraintes, dans une base séparée recréée à chaque fois |
+
 ### Adresses
 
 - Store : http://localhost:5173
@@ -62,8 +82,8 @@ npm run dev
 
 Le workflow GitHub Actions `.github/workflows/ci-cd.yml` s'en charge :
 
-- **Pull request vers `main`** : vérifie le lint, les types, le build et `docker-compose.yml`, sans déployer.
-- **Push sur `main`** : fait les mêmes vérifications, puis déploie les deux applications si tout a réussi.
+- **Pull request vers `main`** : vérifie le lint, les types, le build, les tests de `server` et `docker-compose.yml`, sans déployer.
+- **Push sur `main`** : fait les mêmes vérifications, puis déploie les deux applications si tout a réussi. `server` n'est pas encore déployé.
 
 Il utilise deux secrets, à définir dans les réglages du dépôt GitHub :
 
@@ -79,4 +99,6 @@ Les deux applications sont des démonstrations d'une seule page, avec des donné
 - **Store** : catalogue avec filtres, choix du poids et panier. La commande est simulée.
 - **Admin** : suivi des commandes, prix et stock des produits.
 
-Elles ne communiquent pas encore entre elles. Il reste à développer le serveur, la base de données et la connexion à `admin`.
+- **Server** : les tables de la base de données existent, avec des données d'exemple. Les endpoints restent à développer.
+
+Les deux applications ne communiquent pas encore entre elles et n'utilisent pas encore la base. Le suivi est dans [docs/tasks/](docs/tasks/README.md).

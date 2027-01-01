@@ -1,0 +1,39 @@
+{
+  "name": "server",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24.12"
+  },
+  "scripts": {
+    "lint": "oxlint",
+    "typecheck": "tsc",
+    "test": "vitest run",
+    "db:emit": "prisma contract emit",
+    "db:plan": "prisma contract emit && prisma migration plan",
+    "db:migrate": "prisma db migrate",
+    "db:seed": "node prisma/seed.ts"
+  },
+  "dependencies": {
+    "@prisma/orm-family-sql": "^8.0.1",
+    "@prisma/orm-framework": "^8.0.1",
+    "@prisma/orm-postgres": "^8.0.1",
+    "@prisma/orm-target-postgres": "^8.0.1",
+    "@prisma/orm-toolchain": "^8.0.1",
+    "pg": "^8.23.1",
+    "temporal-polyfill": "^1.0.9"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "oxlint": "^1.100.0",
+    "prisma": "^8.0.2",
+    "typescript": "~7.1",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "glob": "^15.0.14",
+    "tar": "^8.2.4"
+  }
+}

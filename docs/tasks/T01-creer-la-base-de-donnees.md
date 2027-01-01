@@ -42,21 +42,25 @@ La connexion, les commandes, le stock et les statistiques ont tous besoin de ces
 | Comment nommer les modèles ? | Au singulier en TypeScript (`OrderItem`), reliés aux tables de l'ERD (`order_items`) | Chaque langage garde ses habitudes |
 | Comment tester sans toucher aux données de développement ? | Une base de test séparée, sur le même PostgreSQL | Les tests peuvent tout effacer sans risque |
 | Qui est l'auteur du stock d'exemple ? | Un administrateur fictif, sans mot de passe utilisable | Chaque mouvement a un auteur, mais personne ne peut se connecter avec ce compte |
+| Prisma 8 fonctionne-t-il avec PostgreSQL 19 ? | Oui : essai réussi avec Prisma 8.0.2, Node.js 26.15.1 et PostgreSQL 19.0 | Migration, contraintes, transactions et vérification du schéma contrôlées sur une table d'essai |
+| Comment tester les contraintes ? | En SQL, sans passer par Prisma | La base doit refuser une erreur même si le code de `server` se trompe |
+| Où mettre la connexion Prisma ? | Dans une fonction `createDb(adresse)` | Les tests, les données d'exemple et `server` choisissent chacun leur base |
+| Que faire des failles signalées dans les outils de Prisma ? | Imposer les versions corrigées de `tar` et de `glob` avec `overrides` | Elles viennent d'outils de déploiement que le projet n'utilise pas. À retirer quand Prisma les aura mis à jour |
 | Faut-il créer les dossiers `routes` et `services` maintenant ? | Non, seulement `prisma/` et `db/` | Ils seront créés quand ils auront un contenu |
 
 ## Étapes
 
-- [ ] 1. Initialiser `server/` en TypeScript, avec le même lint que `store` et `admin`.
-- [ ] 2. Vérifier que Prisma 8 fonctionne avec PostgreSQL 19 et Node.js 26, avec une table d'essai. En cas d'échec, s'arrêter et proposer une solution.
-- [ ] 3. Ajouter l'adresse de la base de données dans `.env.example`.
-- [ ] 4. Décrire le catalogue dans le schéma : `categories`, `products`, `variants`.
-- [ ] 5. Décrire les utilisateurs : `users`, `sessions`.
-- [ ] 6. Décrire les commandes et le stock : `orders`, `order_items`, `stock_movements`.
-- [ ] 7. Créer la première migration, la relire et l'appliquer à la base de développement.
-- [ ] 8. Ajouter les données d'exemple : les 9 produits actuels de `store`, avec une variante « Standard », les stocks actuels de `admin` créés par des mouvements, et l'ordre actuel des catégories.
-- [ ] 9. Écrire les tests des contraintes.
-- [ ] 10. Ajouter `server` aux vérifications de GitHub Actions, avec un PostgreSQL temporaire.
-- [ ] 11. Expliquer les commandes dans le `README.md`.
+- [x] 1. Initialiser `server/` en TypeScript, avec le même lint que `store` et `admin`.
+- [x] 2. Vérifier que Prisma 8 fonctionne avec PostgreSQL 19 et Node.js 26, avec une table d'essai. En cas d'échec, s'arrêter et proposer une solution.
+- [x] 3. Ajouter l'adresse de la base de données dans `.env.example`.
+- [x] 4. Décrire le catalogue dans le schéma : `categories`, `products`, `variants`.
+- [x] 5. Décrire les utilisateurs : `users`, `sessions`.
+- [x] 6. Décrire les commandes et le stock : `orders`, `order_items`, `stock_movements`.
+- [x] 7. Créer la première migration, la relire et l'appliquer à la base de développement.
+- [x] 8. Ajouter les données d'exemple : les 9 produits actuels de `store`, avec une variante « Standard », les stocks actuels de `admin` créés par des mouvements, et l'ordre actuel des catégories.
+- [x] 9. Écrire les tests des contraintes.
+- [x] 10. Ajouter `server` aux vérifications de GitHub Actions, avec un PostgreSQL temporaire.
+- [x] 11. Expliquer les commandes dans le `README.md`.
 
 ## Critères de fin
 
@@ -88,3 +92,5 @@ Remplie par le skill `verify-task`.
 | 2027-01-01 | To do | Planning écrit |
 | 2027-01-01 | To do | Planning réécrit avec le nouveau modèle et Prisma |
 | 2027-01-01 | To do | Ajout de l'ordre des catégories (`CAT-11`), décidé pendant le planning de T02 |
+| 2027-01-01 | In progress | Développement commencé sur la branche `t01-creer-la-base-de-donnees` |
+| 2027-01-01 | Implemented | 8 tables, 1 migration, données d'exemple et 22 tests |

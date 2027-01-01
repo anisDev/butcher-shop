@@ -1,6 +1,6 @@
 # Base de données
 
-PostgreSQL 19.0. Ce schéma traduit les règles du dossier [métier](../metier/01-vision.md). Il est validé, mais les tables ne sont pas encore créées.
+PostgreSQL 19.0. Ce schéma traduit les règles du dossier [métier](../metier/01-vision.md). Les tables sont décrites pour Prisma dans `server/prisma/contract.prisma`, et créées par les migrations du même dossier.
 
 ## ERD
 

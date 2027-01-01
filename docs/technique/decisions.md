@@ -41,14 +41,14 @@ Prisma 8 change beaucoup par rapport à la version 7. Les anciens tutoriels ne c
 
 | Besoin | Commande |
 | --- | --- |
-| Préparer le client après un changement du schéma | `npx prisma contract emit` |
-| Créer une migration | `npx prisma migration plan --name <nom>` |
-| Appliquer les migrations | `npx prisma db migrate` |
+| Préparer le client après un changement du schéma | `npm run db:emit` |
+| Créer une migration, sans l'appliquer | `npm run db:plan -- --name <nom>` |
+| Appliquer les migrations | `npm run db:migrate` |
 
 - Les migrations sont des fichiers TypeScript, [à relire avant de les appliquer](https://www.prisma.io/docs/orm/migrations/generating-a-migration).
 - Les contraintes `CHECK` s'écrivent [dans le schéma](https://www.prisma.io/docs/orm/contract-authoring/psl-syntax), avec `@@check`.
 - Un `enum` est enregistré en texte, avec une contrainte sur ses valeurs. Cela correspond à l'ERD.
 - Il n'y a pas de migration inverse : pour revenir en arrière, [on crée une nouvelle migration](https://www.prisma.io/docs/orm/migrations/rollbacks-and-recovery).
-- La version minimale de PostgreSQL est [la 15](https://www.prisma.io/docs/orm/supported-versions). La documentation ne cite pas la 19 : T01 commence par le vérifier.
+- La version minimale de PostgreSQL est [la 15](https://www.prisma.io/docs/orm/supported-versions). La documentation ne cite pas la 19, mais l'essai fait dans T01 a réussi avec PostgreSQL 19.0.
 
 Claude prépare les migrations et les applique à la base de développement. Le responsable du projet les relit, et lui seul décide de les appliquer en production.

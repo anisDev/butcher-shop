@@ -52,12 +52,13 @@ Un composant commence au niveau 1 et monte au niveau 2 quand une deuxième page 
 
 ```text
 server/
-  prisma/               Schéma et migrations
+  prisma/               Schéma (contract.prisma), migrations et données d'exemple
   src/
     routes/             Couche 1 : HTTP
     services/           Couche 2 : règles métier
     repositories/       Couche 3 : accès aux données
     db/                 Couche 4 : connexion Prisma
+  test/                 Préparation de la base de test
 ```
 
 ```mermaid
