@@ -110,3 +110,4 @@ Faite le 2027-01-01, sur une base temporaire vide.
 | 2027-01-01 | In progress | Développement commencé sur la branche `t01-creer-la-base-de-donnees` |
 | 2027-01-01 | Implemented | 8 tables, 1 migration, données d'exemple et 22 tests |
 | 2027-01-01 | Verified | Les 12 critères sont réussis, le dernier sur la pull request |
+| 2027-01-01 | Verified | Fusionnée dans `main` avec la [pull request](https://github.com/anisDev/butcher-shop/pull/1), en attente d'hébergement (`Q-1`). `store` et `admin` contrôlés en ligne |
