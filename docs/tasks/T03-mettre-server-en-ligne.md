@@ -70,8 +70,8 @@
 - [x] Quand `server` est arrêté, le site reçoit `503` avec le code `server_starting`.
 - [x] Avec une migration manquante, `GET /health` répond `503`.
 - [x] Avec une base plus récente que son code, `server` démarre et répond normalement (`DT-31`).
-- [ ] Un échec de lint, de types ou de tests empêche tout déploiement.
-- [ ] Le lint, les types et les tests réussissent dans GitHub Actions.
+- [x] Un échec de lint, de types ou de tests empêche tout déploiement.
+- [x] Le lint, les types et les tests réussissent dans GitHub Actions.
 
 ### En ligne
 
@@ -107,10 +107,9 @@ Faite le 2027-01-01, sur la branche, avant la création des comptes Neon et Rend
 
 **Problème corrigé** : en développement, un appareil du réseau local pouvait appeler `server` en passant par `store` ou `admin`. Leurs ports sont maintenant limités à la machine, comme ceux de `server` et de la base.
 
-**Contrôles impossibles pour le moment** :
+**Contrôlé après le push** : toutes les vérifications GitHub Actions réussissent dans la [pull request](https://github.com/anisDev/butcher-shop/pull/3). Le blocage d'un déploiement est vérifié en lisant les dépendances des jobs (`needs`), sans provoquer de véritable échec : chaque déploiement attend la réussite des jobs précédents.
 
-- Les deux critères sur GitHub Actions demandent de pousser la branche.
-- Les critères « En ligne » demandent les comptes et la fusion.
+**Pas encore contrôlé** : les critères « En ligne », qui demandent les comptes et la fusion.
 
 ## Historique
 
@@ -120,3 +119,4 @@ Faite le 2027-01-01, sur la branche, avant la création des comptes Neon et Rend
 | 2027-01-01 | In progress | Développement commencé |
 | 2027-01-01 | Implemented | Code et configuration prêts. Les étapes 1, 8 et 9 attendent le responsable du projet |
 | 2027-01-01 | Implemented | Vérification faite. Il reste les critères qui demandent GitHub et les comptes |
+| 2027-01-01 | Verified | Critères d'avant la fusion réussis, y compris dans GitHub Actions. Branche replacée sur `main` après la fusion de T02 |
