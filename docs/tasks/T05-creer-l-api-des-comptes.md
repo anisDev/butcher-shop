@@ -56,7 +56,7 @@ Les endpoints pour s'inscrire, se connecter, se déconnecter et connaître l'uti
 - [x] 6. Créer les routes `/auth` et décrire leur format dans [API](../technique/api.md).
 - [x] 7. Créer la commande `npm run admin:create`.
 - [x] 8. Tester chaque règle, et le refus d'un client sur une route réservée à l'administrateur.
-- [ ] 9. **Responsable du projet** : appliquer la migration en production, puis créer l'administrateur.
+- [x] 9. **Responsable du projet** : appliquer la migration en production, puis créer l'administrateur.
 
 ## Critères de fin
 
