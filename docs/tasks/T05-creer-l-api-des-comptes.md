@@ -18,8 +18,7 @@ Les endpoints pour s'inscrire, se connecter, se déconnecter et connaître l'uti
 | Partie | Concernée | Ce qui change |
 | --- | --- | --- |
 | `server` | Oui | Migration, endpoints `/auth`, contrôle de la session et du rôle, commande de création d'un administrateur |
-| `store` | Non | |
-| `admin` | Non | |
+| `store` et `admin` | Un peu | Le relais donne l'adresse du site à `server`. Aucun écran ne change |
 
 **Dépend de** : [T03](T03-mettre-server-en-ligne.md).
 
@@ -40,20 +39,28 @@ Les endpoints pour s'inscrire, se connecter, se déconnecter et connaître l'uti
 | Quel format pour le téléphone ? | Numéro français ou international, enregistré au format `+33…` | Un seul format dans la base |
 | Comment nettoyer les sessions expirées ? | À chaque connexion réussie | Pas de tâche programmée à gérer |
 | Comment créer l'administrateur ? | Une commande lancée par le responsable du projet, qui demande le mot de passe sans l'afficher | `USR-7`. Le mot de passe ne reste pas dans l'historique du terminal |
+| Comment `server` reconnaît-il une page du site ? | Le relais ajoute l'adresse du site dans `X-Site-Origin`, comparée à `Origin` (`DT-33`) | Aucune liste d'adresses à tenir à jour dans Render |
+| Comment reconnaître un visiteur en IPv6 ? | Par le début de son adresse (`/64`) | Il dispose de toutes les adresses qui ont ce début, et contournerait la limite |
+| Et si l'adresse IP est inconnue ? | Seule l'adresse e-mail est limitée | Sinon tous ces visiteurs se bloqueraient entre eux |
+| Que fait la déconnexion sans session ? | Elle répond `204` et efface le cookie | Se déconnecter réussit toujours, même si la session a déjà expiré |
+| Un utilisateur connecté peut-il s'inscrire ? | Non, réponse `409` | L'inscription est réservée au visiteur, selon les droits de `USR-3` |
+| Quels outils pour contrôler les données ? | `zod` pour les champs, `libphonenumber-js` pour le téléphone (`DT-34`) | Un message par champ, et les numéros de tous les pays |
 
 ## Étapes
 
-- [ ] 1. Ajouter `users.phone` avec une migration, puis mettre à jour l'ERD.
-- [ ] 2. Créer les repositories des utilisateurs et des sessions.
-- [ ] 3. Créer le service des comptes : inscription, connexion, déconnexion, limite d'essais.
-- [ ] 4. Créer le contrôle de session et le contrôle de rôle, réutilisables par toutes les routes.
-- [ ] 5. Ajouter le contrôle de l'en-tête `Origin` sur les requêtes qui modifient des données.
-- [ ] 6. Créer les routes `/auth` et décrire leur format dans [API](../technique/api.md).
-- [ ] 7. Créer la commande `npm run admin:create`.
-- [ ] 8. Tester chaque règle, et le refus d'un client sur une route réservée à l'administrateur.
+- [x] 1. Ajouter `users.phone` avec une migration, puis mettre à jour l'ERD.
+- [x] 2. Créer les repositories des utilisateurs et des sessions.
+- [x] 3. Créer le service des comptes : inscription, connexion, déconnexion, limite d'essais.
+- [x] 4. Créer le contrôle de session et le contrôle de rôle, réutilisables par toutes les routes.
+- [x] 5. Ajouter le contrôle de l'en-tête `Origin` sur les requêtes qui modifient des données.
+- [x] 6. Créer les routes `/auth` et décrire leur format dans [API](../technique/api.md).
+- [x] 7. Créer la commande `npm run admin:create`.
+- [x] 8. Tester chaque règle, et le refus d'un client sur une route réservée à l'administrateur.
 - [ ] 9. **Responsable du projet** : appliquer la migration en production, puis créer l'administrateur.
 
 ## Critères de fin
+
+### Avant la fusion
 
 - [ ] Une inscription crée un client connecté, même si la requête demande le rôle administrateur (`USR-6`).
 - [ ] Une adresse déjà utilisée est refusée, même avec d'autres majuscules (`USR-8`).
@@ -65,7 +72,12 @@ Les endpoints pour s'inscrire, se connecter, se déconnecter et connaître l'uti
 - [ ] Sur une route d'administration, un visiteur reçoit `401` et un client `403` (`USR-4`).
 - [ ] Une requête de modification venant d'un autre site est refusée (`AUT-12`).
 - [ ] La base ne contient ni mot de passe, ni jeton de session lisible (`AUT-2`, `AUT-7`).
-- [ ] En ligne, une connexion prend moins de 2 secondes quand `server` est réveillé.
+
+### En ligne
+
+Ces critères demandent la pull request et la fusion. Ils sont contrôlés par `finalize-task`.
+
+- [ ] Une connexion prend moins de 2 secondes quand `server` est réveillé.
 - [ ] Le lint, les types et les tests réussissent dans GitHub Actions.
 
 ## Questions ouvertes
@@ -81,3 +93,5 @@ Remplie par le skill `verify-task`.
 | Date | Statut | Note |
 | --- | --- | --- |
 | 2027-01-01 | To do | Planning écrit |
+| 2027-01-02 | In progress | Développement commencé sur la branche `t05-creer-l-api-des-comptes` |
+| 2027-01-02 | Implemented | Étapes 1 à 8 terminées. L'étape 9 est à faire par le responsable du projet avant la fusion |

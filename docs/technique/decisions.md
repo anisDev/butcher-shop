@@ -36,6 +36,8 @@ Une ligne par décision. Quand un choix change, on garde l'ancienne ligne avec l
 | DT-30 | Le responsable du projet applique les migrations en production avant la fusion. `server` se déclare en panne si une migration attendue par son code manque. Une base plus récente est acceptée | Il garde la main, et un oubli se voit tout de suite | Décidé |
 | DT-31 | Une migration ajoute sans rien casser : l'ancienne version de `server` doit continuer à fonctionner avec la nouvelle base | La base est modifiée un peu avant la mise en ligne du code | Décidé |
 | DT-32 | Playwright pour tester le parcours complet dans un navigateur | Vérifie ensemble `store`, `admin`, `server` et la base, sur ordinateur et sur mobile | Décidé |
+| DT-33 | Le relais de chaque site donne son adresse à `server` dans `X-Site-Origin`. `server` la compare à `Origin` avant toute modification | Rien à configurer, et une page de `store` ne peut pas agir dans `admin` | Décidé |
+| DT-34 | `zod` contrôle les données reçues, `libphonenumber-js` les numéros de téléphone | Outils courants et typés, plus sûrs que des contrôles écrits à la main | Décidé |
 
 ## À savoir sur bcrypt
 

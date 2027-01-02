@@ -28,10 +28,21 @@ Les droits de chaque rôle sont dans [Utilisateurs et accès](../metier/06-utili
 | --- | --- | --- |
 | `POST /auth/register` | Créer un compte client | Visiteur |
 | `POST /auth/login` | Se connecter | Visiteur |
-| `POST /auth/logout` | Se déconnecter | Utilisateur connecté |
+| `POST /auth/logout` | Se déconnecter | Tous, car se déconnecter réussit toujours |
 | `GET /auth/me` | Connaître l'utilisateur connecté et son rôle | Utilisateur connecté |
 | `DELETE /auth/me` | Supprimer son compte (`USR-12`) | Client |
 | `POST /auth/reset-password` | Choisir un nouveau mot de passe avec un lien (`USR-11`) | Visiteur avec un lien |
+
+Le format des demandes et des réponses est dans [API](api.md#connexion). Les deux derniers endpoints arrivent avec T12.
+
+## Limite d'essais
+
+| Action | Limite | Comptée par |
+| --- | --- | --- |
+| Connexion | 5 échecs en 15 minutes | Adresse e-mail, et adresse IP |
+| Inscription | 5 par heure | Adresse IP |
+
+Une fois la limite atteinte, même le bon mot de passe est refusé (`AUT-10`). Les compteurs sont en mémoire : un redémarrage de `server` les remet à zéro.
 
 ## Connexion
 

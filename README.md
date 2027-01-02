@@ -76,6 +76,7 @@ npm run db:seed
 | `npm run db:migrate` | Applique les migrations qui manquent |
 | `npm run db:seed` | Ajoute les données d'exemple, seulement si le catalogue est vide |
 | `npm run db:plan -- --name <nom>` | Crée une migration après un changement de `prisma/contract.prisma`, sans l'appliquer |
+| `npm run admin:create` | Crée un administrateur. Le mot de passe est demandé sans être affiché |
 | `npm test` | Teste `server` et les contraintes, dans une base séparée recréée à chaque fois |
 
 ### Adresses
@@ -156,6 +157,16 @@ La première fois seulement, ajouter ensuite les données d'exemple :
 ```bash
 (cd server && printf 'Adresse Neon : ' && read -rs DATABASE_URL && echo && export DATABASE_URL && npm run db:seed)
 ```
+
+### Créer l'administrateur en production
+
+À faire une seule fois, après la migration qui ajoute le téléphone. La commande demande l'adresse de Neon, puis le nom, l'adresse e-mail et le mot de passe :
+
+```bash
+(cd server && printf 'Adresse Neon : ' && read -rs DATABASE_URL && echo && export DATABASE_URL && npm run admin:create)
+```
+
+### Migration oubliée
 
 Si une migration est oubliée, `GET /health` répond `503`, Render garde l'ancienne version en ligne et GitHub Actions ne déploie pas les sites. Il suffit alors d'appliquer la migration, puis de relancer les jobs en échec.
 

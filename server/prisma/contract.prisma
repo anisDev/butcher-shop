@@ -66,6 +66,7 @@ model User {
   email        String   @unique
   passwordHash String   @map("password_hash")
   fullName     String   @map("full_name")
+  phone        String? // Format international. Vide pour un administrateur (USR-10)
   role         UserRole @default(client)
   createdAt    DateTime @default(now()) @map("created_at")
 

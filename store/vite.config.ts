@@ -18,6 +18,11 @@ export default defineConfig(({ mode }) => {
           target: env.SERVER_URL ?? 'http://localhost:3000',
           rewrite: (path) => path.slice('/api'.length),
           headers: { 'X-Proxy-Secret': env.PROXY_SECRET ?? '' },
+          configure: (proxy) => {
+            proxy.on('proxyReq', (relayed, request) => {
+              relayed.setHeader('X-Site-Origin', `http://${request.headers.host}`)
+            })
+          },
         },
       },
     },

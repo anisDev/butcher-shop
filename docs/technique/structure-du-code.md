@@ -62,6 +62,7 @@ server/
     main.ts             Démarrage : configuration, connexion, port
     app.ts              Assemblage des couches
     config.ts           Lecture des variables d'environnement
+    commands/           Commandes lancées dans un terminal, comme la création d'un administrateur
     routes/             Couche 1 : HTTP
     services/           Couche 2 : règles métier
     repositories/       Couche 3 : accès aux données
@@ -76,12 +77,13 @@ flowchart LR
 
 | Couche | Fait | Ne fait pas |
 | --- | --- | --- |
-| `routes` | Lit la requête, valide son format, vérifie la session et le rôle, choisit le code de réponse | De règle métier, d'accès à la base |
-| `services` | Applique les règles métier, décide des transactions | Connaître HTTP, utiliser Prisma directement |
+| `routes` | Lit la requête, demande au service de vérifier la session et le rôle, choisit le code de réponse | De règle métier, d'accès à la base |
+| `services` | Contrôle les données reçues, applique les règles métier, décide des transactions | Connaître HTTP, utiliser Prisma directement |
 | `repositories` | Lit et écrit les données, une responsabilité par domaine | De règle métier |
 | `db` | Crée la connexion Prisma, lit la liste des migrations du code | Le reste |
 
-- Une couche n'appelle que la suivante.
+- Une couche n'appelle que la suivante. `commands` appelle `services`, comme une route.
+- Un endpoint réservé utilise `requireUser(accounts)` ou `requireUser(accounts, 'admin')`, dans `routes/session.ts`.
 - Un service signale un refus avec une erreur métier, comme « stock insuffisant ». La route la traduit en code HTTP.
 - Quand plusieurs écritures doivent réussir ensemble, le service ouvre une transaction avec une fonction fournie par `db`, puis la transmet aux repositories.
 
