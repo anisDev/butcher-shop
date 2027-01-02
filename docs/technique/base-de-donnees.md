@@ -47,6 +47,7 @@ erDiagram
         text email UK "en minuscules"
         text password_hash
         text full_name
+        text phone "format +33…, vide pour un administrateur"
         text role "client, admin"
         timestamptz created_at
     }
@@ -97,7 +98,6 @@ L'ERD ci-dessus montre les tables qui existent. Chaque tâche ci-dessous ajoute 
 
 | Tâche | Changement | Règle |
 | --- | --- | --- |
-| [T05](../tasks/T05-creer-l-api-des-comptes.md) | `users.phone`, vide pour un administrateur | `USR-10` |
 | [T07](../tasks/T07-creer-l-api-des-commandes.md) | `orders.pickup_date`, et `orders.request_key` unique | `CMD-12` |
 | [T12](../tasks/T12-aider-et-supprimer-un-compte.md) | Table `password_resets`, et `users.deleted_at` | `USR-11`, `USR-12` |
 

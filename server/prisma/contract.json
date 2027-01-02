@@ -772,6 +772,13 @@
                   "kind": "scalar"
                 }
               },
+              "phone": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "role": {
                 "nullable": false,
                 "type": {
@@ -849,6 +856,9 @@
                 },
                 "passwordHash": {
                   "column": "password_hash"
+                },
+                "phone": {
+                  "column": "phone"
                 },
                 "role": {
                   "column": "role"
@@ -1673,6 +1683,11 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "phone": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "role": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -1862,7 +1877,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "912b2cbf8f410039ec1bc8bc5721a72a5b2f8849fc5c72b1d9e7fdceb9526210"
+    "storageHash": "0098bc68c6be602b7b14be50f92484ea3b23ca29b6344479972780d349fc93d7"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

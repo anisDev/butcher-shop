@@ -10,6 +10,7 @@ Endpoints de `server`. Les réponses sont en JSON, avec des noms en anglais. L'a
 | --- | --- |
 | `X-Proxy-Secret` | Le secret partagé (`AUT-11`). Sans lui, la réponse est `403` |
 | `X-Client-IP` | L'adresse IP du visiteur, donnée par Cloudflare. Vide si elle est inconnue, absente en développement |
+| `X-Site-Origin` | L'adresse du site. `server` la compare à `Origin` avant toute modification (`AUT-12`) |
 
 ## Endpoints
 
@@ -32,7 +33,42 @@ Endpoints de `server`. Les réponses sont en JSON, avec des noms en anglais. L'a
 
 Les endpoints à partir de T07 donnent la direction : leur format exact sera écrit ici pendant leur tâche. Depuis un site, chaque adresse commence par `/api`, que le Worker retire avant de relayer (`DT-28`).
 
-Les endpoints de connexion sont décrits dans [Authentification](authentification.md#endpoints).
+Les droits des endpoints de connexion sont décrits dans [Authentification](authentification.md#endpoints).
+
+## Connexion
+
+`POST /auth/register` reçoit les quatre champs, et `POST /auth/login` seulement `email` et `password` :
+
+```json
+{
+  "email": "camille@exemple.fr",
+  "password": "une phrase de passe",
+  "fullName": "Camille Martin",
+  "phone": "06 12 34 56 78"
+}
+```
+
+`POST /auth/register`, `POST /auth/login` et `GET /auth/me` renvoient l'utilisateur. `phone` vaut `null` pour un administrateur :
+
+```json
+{
+  "user": {
+    "email": "camille@exemple.fr",
+    "fullName": "Camille Martin",
+    "phone": "+33612345678",
+    "role": "client"
+  }
+}
+```
+
+| Endpoint | Succès | Erreurs possibles |
+| --- | --- | --- |
+| `POST /auth/register` | `201` et le cookie de session | `invalid_input`, `email_taken`, `too_many_attempts`, `already_authenticated` |
+| `POST /auth/login` | `200` et le cookie de session | `invalid_input`, `invalid_credentials`, `too_many_attempts` |
+| `POST /auth/logout` | `204`, même sans session. Le cookie est effacé | |
+| `GET /auth/me` | `200` | `unauthenticated` |
+
+Un champ inconnu, comme `role`, est ignoré (`USR-6`). Ces réponses ne sont jamais gardées en cache.
 
 ## `GET /catalog`
 
@@ -86,10 +122,31 @@ Toutes les erreurs ont la même forme :
 { "error": { "code": "not_found", "message": "Cette adresse n'existe pas." } }
 ```
 
+Quand un champ de formulaire est en cause, `fields` donne un message pour chacun :
+
+```json
+{
+  "error": {
+    "code": "invalid_input",
+    "message": "Certaines informations sont manquantes ou incorrectes.",
+    "fields": { "password": "Choisissez au moins 12 caractères." }
+  }
+}
+```
+
 | `code` | Statut HTTP | Sens |
 | --- | --- | --- |
+| `invalid_input` | 400 | Une information manque ou est incorrecte |
+| `invalid_credentials` | 401 | Adresse e-mail ou mot de passe incorrect |
+| `unauthenticated` | 401 | Il faut se connecter |
+| `access_denied` | 403 | Le rôle de l'utilisateur ne suffit pas |
 | `forbidden` | 403 | La requête ne vient pas de `store` ou de `admin` |
+| `forbidden_origin` | 403 | La modification est demandée par un autre site |
 | `not_found` | 404 | L'adresse n'existe pas |
+| `email_taken` | 409 | L'adresse e-mail a déjà un compte |
+| `already_authenticated` | 409 | Il faut se déconnecter avant de créer un compte |
+| `payload_too_large` | 413 | La demande dépasse 100 Ko |
+| `too_many_attempts` | 429 | Trop d'essais. Le message dit quand réessayer |
 | `internal_error` | 500 | Erreur imprévue dans `server` |
 | `database_unavailable` | 503 | PostgreSQL ne répond pas |
 | `migration_missing` | 503 | La base n'est pas à jour |

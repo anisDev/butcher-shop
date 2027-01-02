@@ -26,6 +26,8 @@ export default {
       headers.set('X-Proxy-Secret', env.PROXY_SECRET)
       // Cloudflare donne la vraie adresse du visiteur. Celle qu'il enverrait lui-même est remplacée.
       headers.set('X-Client-IP', request.headers.get('CF-Connecting-IP') ?? '')
+      // server la compare à l'en-tête Origin, pour refuser les demandes d'un autre site (AUT-12).
+      headers.set('X-Site-Origin', new URL(request.url).origin)
 
       const response = await fetch(
         new Request(new Request(target, request), {

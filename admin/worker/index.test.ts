@@ -36,6 +36,13 @@ test("transmet l'adresse IP donnée par Cloudflare, pas celle inventée par le v
   expect(fetchMock.mock.calls[1]![0].headers.get('X-Client-IP')).toBe('')
 })
 
+test('AUT-12 : donne l’adresse du site, même si le visiteur en envoie une autre', async () => {
+  const headers = { Origin: 'https://evil.example', 'X-Site-Origin': 'https://evil.example' }
+  await call('/api/auth/login', { method: 'POST', headers })
+  expect(relayed().headers.get('X-Site-Origin')).toBe('https://site.example')
+  expect(relayed().headers.get('Origin')).toBe('https://evil.example')
+})
+
 test.each(['/api//evil.example/x', '/api/@evil.example', '/api/\\evil.example'])(
   "n'envoie jamais le secret à un autre site : %s",
   async (path) => {
