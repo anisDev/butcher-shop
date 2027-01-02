@@ -146,16 +146,16 @@ Render lit `render.yaml` dans `main`. Le service se crée donc après la fusion.
 
 À faire **avant** de fusionner une tâche qui contient une migration, depuis la branche de cette tâche. L'ancienne version de `server` continue à fonctionner avec la nouvelle base.
 
-La commande demande l'adresse de Neon sans l'afficher, et l'oublie ensuite :
+Les commandes de production sont dans le `Makefile`. Elles se lancent à la racine du projet, demandent l'adresse de Neon sans l'afficher, et l'oublient ensuite :
 
 ```bash
-(cd server && printf 'Adresse Neon : ' && read -rs DATABASE_URL && echo && export DATABASE_URL && npm run db:migrate -- --no-advance-ref)
+make migrate-prod
 ```
 
 La première fois seulement, ajouter ensuite les données d'exemple :
 
 ```bash
-(cd server && printf 'Adresse Neon : ' && read -rs DATABASE_URL && echo && export DATABASE_URL && npm run db:seed)
+make seed-prod
 ```
 
 ### Créer l'administrateur en production
@@ -163,7 +163,7 @@ La première fois seulement, ajouter ensuite les données d'exemple :
 À faire une seule fois, après la migration qui ajoute le téléphone. La commande demande l'adresse de Neon, puis le nom, l'adresse e-mail et le mot de passe :
 
 ```bash
-(cd server && printf 'Adresse Neon : ' && read -rs DATABASE_URL && echo && export DATABASE_URL && npm run admin:create)
+make admin-prod
 ```
 
 ### Migration oubliée
