@@ -78,7 +78,7 @@ Les endpoints pour s'inscrire, se connecter, se déconnecter et connaître l'uti
 Ces critères demandent la pull request et la fusion. Ils sont contrôlés par `finalize-task`.
 
 - [ ] Une connexion prend moins de 2 secondes quand `server` est réveillé.
-- [ ] Le lint, les types et les tests réussissent dans GitHub Actions.
+- [x] Le lint, les types et les tests réussissent dans GitHub Actions.
 
 ## Questions ouvertes
 
@@ -105,7 +105,9 @@ Aucune.
 
 **Problème corrigé** : une panne de la base comptait comme une inscription. Après 5 pannes, le visiteur était bloqué pendant une heure.
 
-**Non contrôlé** : la durée d'une connexion en ligne, et le cookie dans Safari en local.
+**Contrôlé en ligne le 2027-01-02**, depuis les deux sites : bonne version de `server`, 9 produits, `401` sans session, `403` pour un autre site ou un accès direct. Une connexion refusée répond en 0,5 seconde, calcul bcrypt compris. L'affichage est correct sur ordinateur et à 375 px.
+
+**Non contrôlé** : une connexion réussie en ligne, à faire par le responsable du projet avec son mot de passe, et le cookie dans Safari en local.
 
 ## Historique
 
@@ -115,3 +117,4 @@ Aucune.
 | 2027-01-02 | In progress | Développement commencé sur la branche `t05-creer-l-api-des-comptes` |
 | 2027-01-02 | Implemented | Étapes 1 à 8 terminées. L'étape 9 est à faire par le responsable du projet avant la fusion |
 | 2027-01-02 | Verified | Critères avant la fusion réussis. Un problème corrigé |
+| 2027-01-02 | Verified | Fusionnée et en ligne ([PR 5](https://github.com/anisDev/butcher-shop/pull/5)). Il reste à essayer une connexion réussie |
