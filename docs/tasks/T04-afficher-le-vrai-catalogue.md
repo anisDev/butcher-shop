@@ -75,9 +75,9 @@
 
 Ces critères demandent la pull request et la fusion. Ils sont contrôlés par `finalize-task`.
 
-- [ ] Le catalogue affiché dans `store` vient de la base de production.
-- [ ] Une adresse interne ouverte directement fonctionne en ligne.
-- [ ] Le lint, les types et les tests réussissent dans GitHub Actions.
+- [x] Le catalogue affiché dans `store` vient de la base de production.
+- [x] Une adresse interne ouverte directement fonctionne en ligne.
+- [x] Le lint, les types et les tests réussissent dans GitHub Actions.
 
 ## Questions ouvertes
 
@@ -101,7 +101,9 @@ Faite le 2027-01-02, sur la version construite de `store`, avec son Worker et un
 - Cliquer sur le filtre déjà actif relisait le catalogue. Si `server` ne répondait plus, l'erreur remplaçait la page.
 - Une page rétablie par le bouton retour du navigateur gardait un ancien panier.
 
-**Non contrôlé** : les critères « En ligne », un lecteur d'écran et un vrai téléphone. Le retour du navigateur est vérifié par un test automatique, pas dans un vrai navigateur.
+**Contrôlé en ligne le 2027-01-02** : `store` affiche les 9 produits de la base de production et une adresse interne ouverte directement fonctionne. Le panier et le filtre sont conservés après un rechargement. L'affichage est correct sur ordinateur et à 375 px, sans erreur dans la console. Toutes les vérifications GitHub Actions ont réussi.
+
+**Non contrôlé** : un lecteur d'écran et un vrai téléphone. Le retour du navigateur est vérifié par un test automatique, pas dans un vrai navigateur.
 
 ## Historique
 
@@ -111,3 +113,4 @@ Faite le 2027-01-02, sur la version construite de `store`, avec son Worker et un
 | 2027-01-02 | In progress | Développement commencé sur la branche `t04-afficher-le-vrai-catalogue` |
 | 2027-01-02 | Implemented | Pages, panier et 38 nouveaux tests. Contrôlé dans un navigateur avec une copie de `server` et de la base |
 | 2027-01-02 | Verified | Trois problèmes trouvés et corrigés. Restent les critères « En ligne » |
+| 2027-01-02 | Published | En ligne et contrôlé ([pull request](https://github.com/anisDev/butcher-shop/pull/4)) |

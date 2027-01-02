@@ -21,7 +21,7 @@ L'organisation interne de chaque application est décrite dans [Structure du cod
 
 | Élément | État |
 | --- | --- |
-| `store` | En ligne. Lit le catalogue de `server` à partir de T04, la commande est simulée |
+| `store` | En ligne. Affiche le catalogue de `server`. La commande est simulée |
 | `admin` | En ligne, avec des données fictives et sans connexion |
 | `server` | En ligne, avec la lecture du catalogue |
 | PostgreSQL | En ligne, avec les 8 tables et des données d'exemple |
