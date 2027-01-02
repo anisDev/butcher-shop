@@ -74,11 +74,19 @@ export function createAccountService({ users, sessions, now = Date.now }: Depend
     /** Crée un client et le connecte. Le rôle ne vient jamais de la demande (USR-6). */
     async register(input: unknown, ip: string): Promise<{ user: User; token: string }> {
       const { password, ...profile } = parseInput(registrationInput, input)
-      if (ip && !registrationsByVisitor.take(getVisitorKey(ip))) {
+      const undoAttempt = ip ? registrationsByVisitor.take(getVisitorKey(ip)) : () => {}
+      if (!undoAttempt) {
         throw new BusinessError('too_many_attempts', 'Trop d’inscriptions. Réessayez dans une heure.')
       }
 
-      const user = await users.create({ ...profile, passwordHash: await hashPassword(password), role: 'client' })
+      let user
+      try {
+        user = await users.create({ ...profile, passwordHash: await hashPassword(password), role: 'client' })
+      } catch (error) {
+        // Une panne n'est pas une inscription.
+        undoAttempt()
+        throw error
+      }
       if (!user) {
         const message = 'Cette adresse e-mail a déjà un compte.'
         throw new BusinessError('email_taken', message, { email: message })

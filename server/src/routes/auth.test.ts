@@ -176,12 +176,12 @@ describe('AUT-8, USR-4 : endpoint réservé à l’administrateur', () => {
   })
 })
 
-test('DT-26 : une panne de la base ne révèle rien et ne compte pas comme un échec', async () => {
+test.each(['login', 'register'])('DT-26, AUT-10 : une panne pendant %s ne révèle rien et ne compte pas', async (path) => {
   const log = vi.spyOn(console, 'error').mockImplementation(() => {})
   const offlineDb = createDb('postgresql://secret-user:secret-password@127.0.0.1:1/none')
   app = createApp({ db: offlineDb, proxySecret, version: 'test' })
   for (let index = 0; index < 6; index++) {
-    const response = await post('/auth/login', { body: camille })
+    const response = await post(`/auth/${path}`, { body: camille, headers: { 'X-Client-IP': '203.0.113.7' } })
     expect(response.status).toBe(500)
     expect(await errorCode(response)).toBe('internal_error')
   }

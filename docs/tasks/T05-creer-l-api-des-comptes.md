@@ -62,16 +62,16 @@ Les endpoints pour s'inscrire, se connecter, se déconnecter et connaître l'uti
 
 ### Avant la fusion
 
-- [ ] Une inscription crée un client connecté, même si la requête demande le rôle administrateur (`USR-6`).
-- [ ] Une adresse déjà utilisée est refusée, même avec d'autres majuscules (`USR-8`).
-- [ ] Un mot de passe de 11 caractères, ou de plus de 72 octets, est refusé (`AUT-5`).
-- [ ] Une adresse inconnue et un mauvais mot de passe donnent exactement la même réponse (`AUT-9`).
-- [ ] Le sixième essai en 15 minutes est refusé, même avec le bon mot de passe (`AUT-10`).
-- [ ] Après une déconnexion, l'ancien cookie est refusé (`AUT-6`).
-- [ ] Une session de plus de 7 jours est refusée (`AUT-6`).
-- [ ] Sur une route d'administration, un visiteur reçoit `401` et un client `403` (`USR-4`).
-- [ ] Une requête de modification venant d'un autre site est refusée (`AUT-12`).
-- [ ] La base ne contient ni mot de passe, ni jeton de session lisible (`AUT-2`, `AUT-7`).
+- [x] Une inscription crée un client connecté, même si la requête demande le rôle administrateur (`USR-6`).
+- [x] Une adresse déjà utilisée est refusée, même avec d'autres majuscules (`USR-8`).
+- [x] Un mot de passe de 11 caractères, ou de plus de 72 octets, est refusé (`AUT-5`).
+- [x] Une adresse inconnue et un mauvais mot de passe donnent exactement la même réponse (`AUT-9`).
+- [x] Le sixième essai en 15 minutes est refusé, même avec le bon mot de passe (`AUT-10`).
+- [x] Après une déconnexion, l'ancien cookie est refusé (`AUT-6`).
+- [x] Une session de plus de 7 jours est refusée (`AUT-6`).
+- [x] Sur une route d'administration, un visiteur reçoit `401` et un client `403` (`USR-4`).
+- [x] Une requête de modification venant d'un autre site est refusée (`AUT-12`).
+- [x] La base ne contient ni mot de passe, ni jeton de session lisible (`AUT-2`, `AUT-7`).
 
 ### En ligne
 
@@ -86,7 +86,26 @@ Aucune.
 
 ## Vérification
 
-Remplie par le skill `verify-task`.
+**2027-01-02** : vérifiée sur la branche. `server` a été installé comme sur Render (Node.js 26, sans outils de développement), avec une base temporaire.
+
+| Contrôle | Résultat |
+| --- | --- |
+| Lint, types, tests, builds et Docker Compose | Réussis : 128 tests pour `server`, 57 pour `store`, 15 pour `admin` |
+| Inscription qui demande le rôle administrateur | Crée un client connecté |
+| Adresse déjà utilisée, avec des majuscules | `409`. Sur 12 inscriptions simultanées, une seule réussit |
+| Mots de passe de 11 caractères et de 73 octets | `400`. 12 caractères et 72 octets sont acceptés |
+| Adresse inconnue et mauvais mot de passe | Même réponse `401`, même durée (55 ms) |
+| Sixième essai avec le bon mot de passe | `429`. Sur 12 essais simultanés, 5 sont traités |
+| Ancien cookie après déconnexion, session expirée | `401` |
+| Route d'administration | `401` pour un visiteur, `403` pour un client, sur une route de test : les vraies arrivent avec T08 |
+| Demande venant d'un autre site, ou sans `Origin` | `403` |
+| Contenu de la base | Aucun mot de passe ni jeton lisible |
+| Ancienne version de `server` avec la base migrée | Fonctionne (`DT-31`) |
+| `store` et `admin` à 375, 768 et 1280 px | Affichage inchangé, aucune erreur dans la console. `admin` regardé à 375 px seulement |
+
+**Problème corrigé** : une panne de la base comptait comme une inscription. Après 5 pannes, le visiteur était bloqué pendant une heure.
+
+**Non contrôlé** : la durée d'une connexion en ligne, et le cookie dans Safari en local.
 
 ## Historique
 
@@ -95,3 +114,4 @@ Remplie par le skill `verify-task`.
 | 2027-01-01 | To do | Planning écrit |
 | 2027-01-02 | In progress | Développement commencé sur la branche `t05-creer-l-api-des-comptes` |
 | 2027-01-02 | Implemented | Étapes 1 à 8 terminées. L'étape 9 est à faire par le responsable du projet avant la fusion |
+| 2027-01-02 | Verified | Critères avant la fusion réussis. Un problème corrigé |

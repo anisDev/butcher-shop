@@ -8,7 +8,7 @@
 | [T02](T02-creer-l-api-du-catalogue.md) | Créer l'API du catalogue | Published | 2027-01-02 |
 | [T03](T03-mettre-server-en-ligne.md) | Mettre server et la base en ligne | Published | 2027-01-02 |
 | [T04](T04-afficher-le-vrai-catalogue.md) | Afficher le vrai catalogue dans store | Published | 2027-01-02 |
-| [T05](T05-creer-l-api-des-comptes.md) | Créer l'API des comptes et de la connexion | Implemented | 2027-01-02 |
+| [T05](T05-creer-l-api-des-comptes.md) | Créer l'API des comptes et de la connexion | Verified | 2027-01-02 |
 | [T06](T06-creer-les-comptes-dans-store.md) | Créer les comptes dans store | To do | 2027-01-01 |
 | [T07](T07-creer-l-api-des-commandes.md) | Créer l'API des commandes | To do | 2027-01-01 |
 | [T08](T08-gerer-les-commandes-dans-admin.md) | Gérer les commandes dans admin | To do | 2027-01-01 |
