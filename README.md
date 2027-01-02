@@ -50,7 +50,7 @@ npm install
 npm run dev
 ```
 
-Pour `server`, il faut Node.js 24.12 ou plus récent, et PostgreSQL lancé avec `docker compose up db`. Si `.env` existait déjà, y ajouter les variables qui manquent, comme dans `.env.example`. Dans un troisième terminal :
+`store` a besoin de `server` pour afficher le catalogue. Pour `server`, il faut Node.js 24.12 ou plus récent, et PostgreSQL lancé avec `docker compose up db`. Si `.env` existait déjà, y ajouter les variables qui manquent, comme dans `.env.example`. Dans un troisième terminal :
 
 ```bash
 cd server
@@ -171,11 +171,8 @@ Ne pas annuler une migration : elle ajoute sans rien casser, donc l'ancien code 
 
 ## État du projet
 
-Les deux applications sont des démonstrations d'une seule page, avec des données fictives qui reviennent à zéro au rechargement :
-
-- **Store** : catalogue avec filtres, choix du poids et panier. La commande est simulée.
-- **Admin** : suivi des commandes, prix et stock des produits.
-
+- **Store** : affiche le catalogue de la base, avec les prix et la disponibilité. Le panier est conservé dans le navigateur. La commande est simulée.
+- **Admin** : démonstration d'une seule page, avec des données fictives qui reviennent à zéro au rechargement.
 - **Server** : lit le catalogue dans la base de données, qui contient des données d'exemple. Il est en ligne.
 
-Les deux sites peuvent appeler `server` avec `/api/…`, mais leurs pages ne l'utilisent pas encore. Le suivi est dans [docs/tasks/](docs/tasks/README.md).
+Le suivi est dans [docs/tasks/](docs/tasks/README.md).
