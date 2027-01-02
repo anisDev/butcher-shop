@@ -97,6 +97,16 @@ describe('catalogue', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
+  test.each(['Tout', 'Butcher Shop'])('« %s » garde le catalogue affiché si server ne répond plus', async (name) => {
+    const user = userEvent.setup()
+    open()
+    await card('Steak haché')
+    fetchMock.mockRejectedValue(new TypeError('Failed to fetch'))
+    await user.click(screen.getByRole('link', { name }))
+    expect(screen.getByRole('heading', { name: 'Steak haché' })).toBeTruthy()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
   test("garde le filtre de l'adresse, et ignore une catégorie inconnue", async () => {
     open('/?categorie=2')
     await screen.findByRole('heading', { name: 'Filet de poulet' })
@@ -182,7 +192,18 @@ describe('panier', () => {
     open()
     await card('Steak haché')
     save([{ variantId: 20, grams: 500 }])
+    const write = vi.spyOn(Storage.prototype, 'setItem')
     act(() => void window.dispatchEvent(new StorageEvent('storage', { key: 'butcher-shop:cart' })))
+    expect(screen.getByRole('link', { name: 'Panier (1)' })).toBeTruthy()
+    // Le réécrire pourrait effacer un changement plus récent de l'autre onglet.
+    expect(write).not.toHaveBeenCalled()
+  })
+
+  test('relit le panier quand le bouton retour rétablit la page', async () => {
+    open()
+    await card('Steak haché')
+    save([{ variantId: 20, grams: 500 }])
+    act(() => void window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })))
     expect(screen.getByRole('link', { name: 'Panier (1)' })).toBeTruthy()
   })
 })
@@ -197,6 +218,15 @@ describe('erreurs', () => {
     answerWith(catalog)
     await user.click(screen.getByRole('button', { name: 'Réessayer' }))
     expect(await screen.findByRole('heading', { name: 'Steak haché' })).toBeTruthy()
+  })
+
+  test("le lien « Panier » ne cache pas l'erreur", async () => {
+    const user = userEvent.setup()
+    fetchMock.mockImplementation(async () => serverError())
+    open()
+    await screen.findByText('Le service a un problème.')
+    await user.click(screen.getByRole('link', { name: 'Panier (0)' }))
+    expect(screen.getByRole('button', { name: 'Réessayer' })).toBeTruthy()
   })
 
   test('une adresse inconnue propose de revenir au catalogue', async () => {

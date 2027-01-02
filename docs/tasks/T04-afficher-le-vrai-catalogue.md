@@ -62,14 +62,14 @@
 
 ### Avant la fusion
 
-- [ ] Un prix modifié dans la base apparaît dans `store` après un rechargement.
-- [ ] Une variante épuisée est visible, mais ne peut pas être ajoutée (`CAT-9`).
-- [ ] Une variante en stock bas affiche « Il reste 4 kg », et on ne peut pas en choisir plus (`CAT-10`).
-- [ ] 500 g à 15,90 € le kilo affichent 7,95 € (`CMD-3`).
-- [ ] Le panier et le filtre sont conservés après un rechargement.
-- [ ] Les états de chargement, réveil, catalogue vide et erreur sont affichés, avec un bouton « Réessayer ».
-- [ ] La mention de boucherie fictive est visible sans défiler (`VIS-5`).
-- [ ] Tout fonctionne à 375, 768 et 1280 px, et au clavier, sans erreur dans la console.
+- [x] Un prix modifié dans la base apparaît dans `store` après un rechargement.
+- [x] Une variante épuisée est visible, mais ne peut pas être ajoutée (`CAT-9`).
+- [x] Une variante en stock bas affiche « Il reste 4 kg », et on ne peut pas en choisir plus (`CAT-10`).
+- [x] 500 g à 15,90 € le kilo affichent 7,95 € (`CMD-3`).
+- [x] Le panier et le filtre sont conservés après un rechargement.
+- [x] Les états de chargement, réveil, catalogue vide et erreur sont affichés, avec un bouton « Réessayer ».
+- [x] La mention de boucherie fictive est visible sans défiler (`VIS-5`).
+- [x] Tout fonctionne à 375, 768 et 1280 px, et au clavier, sans erreur dans la console.
 
 ### En ligne
 
@@ -85,7 +85,23 @@ Aucune.
 
 ## Vérification
 
-Remplie par le skill `verify-task`.
+Faite le 2027-01-02, sur la version construite de `store`, avec son Worker et une base PostgreSQL temporaire.
+
+**Contrôles**
+
+- Relecture de toutes les différences avec `main`, lint, types, 56 tests, build, simulation du déploiement et configuration Docker Compose.
+- Dans la base temporaire : prix modifié, stock bas, stock épuisé, deux variantes, catalogue vide. Chaque changement apparaît après un rechargement.
+- `server` arrêté puis relancé : message de démarrage, page d'erreur après 90 secondes, puis « Réessayer ».
+- Deux onglets ouverts en même temps : 31 clics rapides, et le même panier dans les deux.
+- Parcours au clavier, et captures à 375, 768 et 1280 px. Aucune erreur dans la console quand `server` répond. Pendant sa panne, le navigateur y note chaque réponse `503`.
+
+**Problèmes trouvés et corrigés**, avec un test pour chacun
+
+- Un second onglet pouvait réenregistrer un panier dépassé et effacer un ajout.
+- Cliquer sur le filtre déjà actif relisait le catalogue. Si `server` ne répondait plus, l'erreur remplaçait la page.
+- Une page rétablie par le bouton retour du navigateur gardait un ancien panier.
+
+**Non contrôlé** : les critères « En ligne », un lecteur d'écran et un vrai téléphone. Le retour du navigateur est vérifié par un test automatique, pas dans un vrai navigateur.
 
 ## Historique
 
@@ -94,3 +110,4 @@ Remplie par le skill `verify-task`.
 | 2027-01-01 | To do | Planning écrit |
 | 2027-01-02 | In progress | Développement commencé sur la branche `t04-afficher-le-vrai-catalogue` |
 | 2027-01-02 | Implemented | Pages, panier et 38 nouveaux tests. Contrôlé dans un navigateur avec une copie de `server` et de la base |
+| 2027-01-02 | Verified | Trois problèmes trouvés et corrigés. Restent les critères « En ligne » |

@@ -87,12 +87,20 @@ export function saveCart(items: CartItem[]) {
   }
 }
 
-/** Prévient quand le panier change dans un autre onglet. */
+/** Prévient quand le panier a pu changer dans un autre onglet. */
 export function onCartChangedElsewhere(listener: (items: CartItem[]) => void) {
-  const handle = (event: StorageEvent) => {
+  const handleStorage = (event: StorageEvent) => {
     // `key` est vide quand tout le stockage est effacé.
     if (event.key === STORAGE_KEY || event.key === null) listener(loadCart())
   }
-  window.addEventListener('storage', handle)
-  return () => window.removeEventListener('storage', handle)
+  // Une page rétablie par le bouton retour n'a pas reçu les changements faits entre-temps.
+  const handlePageShow = (event: PageTransitionEvent) => {
+    if (event.persisted) listener(loadCart())
+  }
+  window.addEventListener('storage', handleStorage)
+  window.addEventListener('pageshow', handlePageShow)
+  return () => {
+    window.removeEventListener('storage', handleStorage)
+    window.removeEventListener('pageshow', handlePageShow)
+  }
 }

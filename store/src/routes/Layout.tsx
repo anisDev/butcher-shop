@@ -17,7 +17,7 @@ export function Layout() {
       <p className="notice">Boucherie fictive : ce site est une démonstration, aucune viande n'est vendue.</p>
       <div className="awning" aria-hidden="true" />
       <header className="site-header">
-        <Link className="brand" to="/">
+        <Link className="brand" to="/" defaultShouldRevalidate={false}>
           Butcher Shop
         </Link>
         <Link to={{ pathname: '/', search, hash: '#panier' }}>Panier ({items.length})</Link>

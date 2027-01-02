@@ -20,6 +20,8 @@ export function CategoryFilter({ categories, selectedId }: Props) {
           key={to}
           to={to}
           preventScrollReset
+          // Cliquer sur le filtre actif ne doit pas relire le catalogue.
+          defaultShouldRevalidate={false}
           aria-current={id === selectedId ? 'page' : undefined}
         >
           {name}
